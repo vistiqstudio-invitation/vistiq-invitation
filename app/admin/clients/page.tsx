@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import DashboardSidebar from "@/components/admin/DashboardSidebar";
 import { themeList, aqiqahThemeList, khitanThemeList, birthdayThemeList } from "@/lib/theme";
 import ClientHandoffDialog from "@/components/clients/ClientHandoffDialog";
+import { CLIENT_LOGIN_URL } from "@/lib/clientHandoff";
 import styles from "@/styles/dashboard.module.css";
 
 function categoryForPackageName(packageName: string) {
@@ -168,11 +169,11 @@ export default function ClientsPage() {
   const clientCredentialsMessage = () => {
     if (!newClientCredentials) return "";
     if (newClientCredentials.kind === "reset") {
-      return `Halo ${newClientCredentials.name}, password akun undangan Vistiq Invitation Anda telah direset atas permintaan Anda.\n\nLink login: ${window.location.origin}/login\nEmail: ${newClientCredentials.email}\nPassword sementara: ${newClientCredentials.password}\n\nSilakan login dengan password sementara ini, kemudian ganti password melalui dashboard. Jangan bagikan password kepada orang lain.`;
+      return `Halo ${newClientCredentials.name}, password akun undangan Vistiq Invitation Anda telah direset atas permintaan Anda.\n\nLink login: ${CLIENT_LOGIN_URL}\nEmail: ${newClientCredentials.email}\nPassword sementara: ${newClientCredentials.password}\n\nSilakan login dengan password sementara ini, kemudian ganti password melalui dashboard. Jangan bagikan password kepada orang lain.`;
     }
     const category = categoryForPackageName(newClientCredentials.packageName);
     const checklist = DATA_CHECKLIST[category];
-    return `Halo ${newClientCredentials.name}, berikut akun login dashboard undangan Anda di Vistiq Invitation:\n\nLink: ${window.location.origin}/login\nEmail: ${newClientCredentials.email}\nPassword: ${newClientCredentials.password}\n\nLewat dashboard ini Anda bisa generate link undangan per nama tamu, lihat RSVP, dan edit undangan.\n\nSupaya undangannya bisa langsung dipakai, mohon siapkan data berikut untuk diisi di dashboard:\n${checklist}\n\nKalau ada pertanyaan, jangan sungkan hubungi kami ya. Terima kasih!`;
+    return `Halo ${newClientCredentials.name}, berikut akun login dashboard undangan Anda di Vistiq Invitation:\n\nLink: ${CLIENT_LOGIN_URL}\nEmail: ${newClientCredentials.email}\nPassword: ${newClientCredentials.password}\n\nLewat dashboard ini Anda bisa generate link undangan per nama tamu, lihat RSVP, dan edit undangan.\n\nSupaya undangannya bisa langsung dipakai, mohon siapkan data berikut untuk diisi di dashboard:\n${checklist}\n\nKalau ada pertanyaan, jangan sungkan hubungi kami ya. Terima kasih!`;
   };
 
   const updateStatus = async (id: string, status: string) => {

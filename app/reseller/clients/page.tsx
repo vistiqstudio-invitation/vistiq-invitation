@@ -10,6 +10,7 @@ import { getResellerNavItems } from "@/components/reseller/navItems";
 import { themeList, aqiqahThemeList, khitanThemeList, birthdayThemeList } from "@/lib/theme";
 import { INVITATION_ACTIVATION_FEE } from "@/lib/resellerBilling";
 import ClientHandoffDialog from "@/components/clients/ClientHandoffDialog";
+import { CLIENT_LOGIN_URL } from "@/lib/clientHandoff";
 import styles from "@/styles/dashboard.module.css";
 
 function toWaNumber(phone: string) {
@@ -268,10 +269,10 @@ export default function ResellerClientsPage() {
     const checklist = DATA_CHECKLIST[category];
 
     if (legacyStandardReseller && newClientCredentials.paymentUrl) {
-      return `Halo ${newClientCredentials.name}, pesanan undangan digital Anda sudah dibuat.\n\nTotal pembayaran: Rp ${newClientCredentials.salePrice.toLocaleString("id-ID")}\nBayar aman melalui Midtrans di link berikut:\n${newClientCredentials.paymentUrl}\n\nAkun dashboard yang sudah disiapkan:\nLink: ${window.location.origin}/login\nEmail: ${newClientCredentials.email}\nPassword: ${newClientCredentials.password}\n\nData yang perlu disiapkan:\n${checklist}\n\nTerima kasih!`;
+      return `Halo ${newClientCredentials.name}, pesanan undangan digital Anda sudah dibuat.\n\nTotal pembayaran: Rp ${newClientCredentials.salePrice.toLocaleString("id-ID")}\nBayar aman melalui Midtrans di link berikut:\n${newClientCredentials.paymentUrl}\n\nAkun dashboard yang sudah disiapkan:\nLink: ${CLIENT_LOGIN_URL}\nEmail: ${newClientCredentials.email}\nPassword: ${newClientCredentials.password}\n\nData yang perlu disiapkan:\n${checklist}\n\nTerima kasih!`;
     }
 
-    return `Halo ${newClientCredentials.name}, akun dashboard undangan Anda di ${dashboardBrand} sudah disiapkan.\n\nLink: ${window.location.origin}/login\nEmail: ${newClientCredentials.email}\nPassword: ${newClientCredentials.password}\n\nLink undangan akan dapat dibagikan setelah proses aktivasi selesai.\n\nMohon siapkan data berikut:\n${checklist}\n\nKalau ada pertanyaan, jangan sungkan hubungi kami ya. Terima kasih!`;
+    return `Halo ${newClientCredentials.name}, akun dashboard undangan Anda di ${dashboardBrand} sudah disiapkan.\n\nLink: ${CLIENT_LOGIN_URL}\nEmail: ${newClientCredentials.email}\nPassword: ${newClientCredentials.password}\n\nLink undangan akan dapat dibagikan setelah proses aktivasi selesai.\n\nMohon siapkan data berikut:\n${checklist}\n\nKalau ada pertanyaan, jangan sungkan hubungi kami ya. Terima kasih!`;
   };
 
   const renewClientPayment = async (transactionId: string) => {
