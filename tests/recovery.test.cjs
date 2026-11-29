@@ -9,7 +9,7 @@ const vm = require('node:vm');
 function load(file, stubs = {}, globals = {}) {
   const filename = path.resolve(__dirname, '..', file);
   const compiled = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   const mod = { exports: {} };
   const context = {
@@ -439,4 +439,87 @@ test('retired brand accounts cannot receive new manual package bills', async () 
   await assert.rejects(helper.createManualPackageOrder(db, {
     resellerId: 'brand', package: 'reseller_brand', name: 'Brand', email: 'brand@example.com', whatsapp: '08123456789',
   }), /tanpa tagihan pendaftaran atau bulanan/);
+});
+
+test('client handoff clearly separates private login details from the guest link', () => {
+  const { clientHandoffMessage, CLIENT_LOGIN_URL } = load('lib/clientHandoff.ts');
+  const message = clientHandoffMessage({ name: 'Client', email: 'client@example.test', password: 'temporary', invitationUrl: 'https://www.vistiqinvitation.com/contoh', invitationActive: false });
+  assert.match(message, /AKUN LOGIN CLIENT \(khusus Anda\)/);
+  assert.ok(message.includes(CLIENT_LOGIN_URL));
+  assert.match(message, /Jangan bagikan informasi login kepada tamu/);
+  assert.match(message, /LINK UNDANGAN UNTUK TAMU/);
+  assert.match(message, /masih draft/);
+  assert.doesNotMatch(message, /Link ini sudah aktif/);
+  const existing = clientHandoffMessage({ name: 'Client', email: 'client@example.test', kind: 'invitation' });
+  assert.match(existing, /password akun yang sudah Anda terima sebelumnya/);
+  assert.doesNotMatch(existing, /Password: undefined/);
+});
+
+test('WhatsApp handoff requires a valid recipient and safely encodes the private message', () => {
+  const { clientHandoffWhatsApp } = load('lib/clientHandoff.ts');
+  const link = new URL(clientHandoffWhatsApp('0812-3456-7890', 'Login\nEmail: a+b@example.test\nPassword: a&b?'));
+  assert.equal(link.pathname, '/6281234567890');
+  assert.equal(link.searchParams.get('text'), 'Login\nEmail: a+b@example.test\nPassword: a&b?');
+  assert.equal(clientHandoffWhatsApp('', 'private'), null);
+  assert.equal(clientHandoffWhatsApp('123', 'private'), null);
+});
+
+function handoffHarness(writeText, whatsapp = '') {
+  const states = []; let cursor = 0; let closed = 0;
+  const element = (type, props) => ({ type, props: props || {} });
+  const Dialog = load('components/clients/ClientHandoffDialog.tsx', {
+    react: {
+      useEffect: () => {}, useRef: () => ({ current: null }),
+      useState(initial) {
+        const index = cursor++;
+        if (!(index in states)) states[index] = initial;
+        return [states[index], (value) => { states[index] = typeof value === 'function' ? value(states[index]) : value; }];
+      },
+    },
+    'react/jsx-runtime': { jsx: element, jsxs: element },
+    './client-handoff.module.css': {},
+  }, { navigator: { clipboard: { writeText } } }).default;
+  function render() { cursor = 0; return Dialog({ name: 'Client', email: 'client@example.test', password: 'sample-only', whatsapp, onClose: () => closed++ }); }
+  function find(tree, predicate) {
+    if (!tree || typeof tree !== 'object') return;
+    if (Array.isArray(tree)) { for (const node of tree) { const hit = find(node, predicate); if (hit) return hit; } return; }
+    if (predicate(tree)) return tree;
+    return find(tree.props?.children, predicate);
+  }
+  return { render, find, closed: () => closed };
+}
+
+test('handoff cannot close by Escape or continue until clipboard copying succeeds', async () => {
+  let copied = '';
+  const h = handoffHarness(async text => { copied = text; });
+  let tree = h.render();
+  assert.equal(h.find(tree, e => e.type === 'button' && e.props.children === 'Selesai, Kembali ke Dashboard').props.disabled, true);
+  let prevented = false;
+  tree.props.onCancel({ preventDefault: () => { prevented = true; } });
+  assert.equal(prevented, true); assert.equal(h.closed(), 0);
+  await h.find(tree, e => e.type === 'button' && e.props.children === 'Salin Info Login untuk Client').props.onClick();
+  assert.match(copied, /client@example.test/);
+  tree = h.render();
+  const finish = h.find(tree, e => e.type === 'button' && e.props.children === 'Selesai, Kembali ke Dashboard');
+  assert.equal(finish.props.disabled, false); finish.props.onClick(); assert.equal(h.closed(), 1);
+});
+
+test('clipboard failure keeps the dialog locked and allows a real manual-copy fallback', async () => {
+  const h = handoffHarness(async () => { throw Error('clipboard denied'); });
+  let tree = h.render();
+  await h.find(tree, e => e.type === 'button' && e.props.children === 'Salin Info Login untuk Client').props.onClick();
+  tree = h.render();
+  assert.equal(h.find(tree, e => e.type === 'button' && e.props.children === 'Selesai, Kembali ke Dashboard').props.disabled, true);
+  const fallback = h.find(tree, e => e.type === 'textarea');
+  assert.ok(fallback); fallback.props.onCopy(); tree = h.render();
+  assert.equal(h.find(tree, e => e.type === 'button' && e.props.children === 'Selesai, Kembali ke Dashboard').props.disabled, false);
+});
+
+test('WhatsApp preparation unlocks continue without claiming the message was sent', () => {
+  const h = handoffHarness(async () => {}, '081234567890');
+  let tree = h.render();
+  h.find(tree, e => e.type === 'a' && e.props.children === 'Buka WhatsApp Client').props.onClick();
+  tree = h.render();
+  assert.equal(h.find(tree, e => e.type === 'button' && e.props.children === 'Selesai, Kembali ke Dashboard').props.disabled, false);
+  assert.match(h.find(tree, e => e.props.role === 'status').props.children, /Tekan Kirim di WhatsApp/);
 });

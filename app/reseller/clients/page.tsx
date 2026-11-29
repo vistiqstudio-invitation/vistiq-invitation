@@ -9,6 +9,7 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { getResellerNavItems } from "@/components/reseller/navItems";
 import { themeList, aqiqahThemeList, khitanThemeList, birthdayThemeList } from "@/lib/theme";
 import { INVITATION_ACTIVATION_FEE } from "@/lib/resellerBilling";
+import ClientHandoffDialog from "@/components/clients/ClientHandoffDialog";
 import styles from "@/styles/dashboard.module.css";
 
 function toWaNumber(phone: string) {
@@ -86,6 +87,7 @@ type Invitation = {
 };
 
 type NewClientInfo = {
+  kind?: "created" | "reset";
   name: string;
   email: string;
   password: string;
@@ -272,17 +274,6 @@ export default function ResellerClientsPage() {
     return `Halo ${newClientCredentials.name}, akun dashboard undangan Anda di ${dashboardBrand} sudah disiapkan.\n\nLink: ${window.location.origin}/login\nEmail: ${newClientCredentials.email}\nPassword: ${newClientCredentials.password}\n\nLink undangan akan dapat dibagikan setelah proses aktivasi selesai.\n\nMohon siapkan data berikut:\n${checklist}\n\nKalau ada pertanyaan, jangan sungkan hubungi kami ya. Terima kasih!`;
   };
 
-  const copyClientCredentials = async () => {
-    if (!newClientCredentials) return;
-    await navigator.clipboard.writeText(clientCredentialsMessage());
-    alert("Pesan berhasil disalin, tinggal paste ke WhatsApp client.");
-  };
-
-  const clientWaLink = () => {
-    if (!newClientCredentials?.whatsapp) return "";
-    return `https://wa.me/${toWaNumber(newClientCredentials.whatsapp)}?text=${encodeURIComponent(clientCredentialsMessage())}`;
-  };
-
   const renewClientPayment = async (transactionId: string) => {
     if (!reseller || renewingPayment) return;
     setRenewingPayment(transactionId);
@@ -318,12 +309,6 @@ export default function ResellerClientsPage() {
     return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(message)}`;
   };
 
-  const adminActivationLinkForNewClient = () => {
-    if (!newClientCredentials) return "";
-    const message = `Halo Admin Vistiq, mohon bantu verifikasi dan aktivasi client reseller saya.\n\nClient: ${newClientCredentials.name}\nEmail: ${newClientCredentials.email}\n\nMohon diperiksa dan diaktifkan. Terima kasih.`;
-    return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(message)}`;
-  };
-
   const resetClientPassword = async (client: Client) => {
     if (!confirm(`Buat password baru untuk ${client.name}? Password lama akan langsung tidak berlaku.`)) return;
 
@@ -342,6 +327,7 @@ export default function ResellerClientsPage() {
     }
 
     setNewClientCredentials({
+      kind: "reset",
       name: client.name,
       email: result.email,
       password: result.password,
@@ -481,46 +467,16 @@ export default function ResellerClientsPage() {
                   : "Setelah disimpan, sistem otomatis membuat tagihan Midtrans. Client dan undangan menunggu pembayaran serta aktivasi admin Vistiq."}
               </p>
 
-              {newClientCredentials && (
-                <div className={styles.linkBox} style={{ marginBottom: 16 }}>
-                  <p style={{ margin: "0 0 8px", fontWeight: 700 }}>
-                    Client berhasil dibuat: {newClientCredentials.name}
-                  </p>
-                  {legacyStandardReseller && (
-                    <>
-                      <p style={{ margin: "0 0 5px" }}>Harga jual: <strong>Rp {newClientCredentials.salePrice.toLocaleString("id-ID")}</strong></p>
-                      <p style={{ margin: "0 0 12px" }}>
-                        Bagian reseller 80%: <strong>Rp {Math.round(newClientCredentials.salePrice * 0.8).toLocaleString("id-ID")}</strong> · Fee platform 20%: Rp {Math.round(newClientCredentials.salePrice * 0.2).toLocaleString("id-ID")}
-                      </p>
-                      {newClientCredentials.paymentUrl ? (
-                        <a href={newClientCredentials.paymentUrl} target="_blank" rel="noreferrer" className={styles.button} style={{ display: "inline-block", marginBottom: 12 }}>
-                          Buka Link Pembayaran Midtrans
-                        </a>
-                      ) : newClientCredentials.paymentError ? (
-                        <p style={{ color: "#b45309" }}>Link pembayaran belum berhasil dibuat: {newClientCredentials.paymentError}</p>
-                      ) : null}
-                    </>
-                  )}
-                  <p style={{ margin: 0 }}>Email: {newClientCredentials.email}</p>
-                  <p style={{ margin: "0 0 12px" }}>Password: {newClientCredentials.password}</p>
-                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                    <button onClick={copyClientCredentials} className={styles.exportButton}>
-                      Copy Pesan untuk Client
-                    </button>
-                    {newClientCredentials.whatsapp && (
-                      <a href={clientWaLink()} target="_blank" rel="noreferrer" className={styles.button}>
-                        Kirim ke WA Otomatis
-                      </a>
-                    )}
-                    {legacyStandardReseller && (
-                      <a href={adminActivationLinkForNewClient()} target="_blank" rel="noreferrer" className={styles.adminActivationButton}>
-                        <WhatsAppIcon />
-                        Hubungi Admin untuk Aktivasi
-                      </a>
-                    )}
-                  </div>
-                </div>
-              )}
+              {newClientCredentials && <ClientHandoffDialog
+                key={`${newClientCredentials.email}:${newClientCredentials.password}`}
+                {...newClientCredentials}
+                message={newClientCredentials.kind === "reset" ? undefined : clientCredentialsMessage()}
+                activationNote={usesActivationFee ? "Client dapat login setelah aktivasi undangannya selesai. Reseller tetap dapat mengisi data dan melihat preview draft dari dashboard reseller." : undefined}
+                onClose={() => setNewClientCredentials(null)}
+              >
+                {legacyStandardReseller && newClientCredentials.paymentUrl && <a href={newClientCredentials.paymentUrl} target="_blank" rel="noreferrer" className={styles.button}>Buka Link Pembayaran Midtrans</a>}
+                {legacyStandardReseller && newClientCredentials.paymentError && <p>Link pembayaran belum berhasil dibuat: {newClientCredentials.paymentError}</p>}
+              </ClientHandoffDialog>}
 
               <div className={styles.formGrid}>
                 <input

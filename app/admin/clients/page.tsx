@@ -5,14 +5,8 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import DashboardSidebar from "@/components/admin/DashboardSidebar";
 import { themeList, aqiqahThemeList, khitanThemeList, birthdayThemeList } from "@/lib/theme";
+import ClientHandoffDialog from "@/components/clients/ClientHandoffDialog";
 import styles from "@/styles/dashboard.module.css";
-
-function toWaNumber(phone: string) {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.startsWith("62")) return digits;
-  if (digits.startsWith("0")) return `62${digits.slice(1)}`;
-  return `62${digits}`;
-}
 
 function categoryForPackageName(packageName: string) {
   if (aqiqahThemeList.some((theme) => theme.label === packageName)) return "aqiqah";
@@ -179,18 +173,6 @@ export default function ClientsPage() {
     const category = categoryForPackageName(newClientCredentials.packageName);
     const checklist = DATA_CHECKLIST[category];
     return `Halo ${newClientCredentials.name}, berikut akun login dashboard undangan Anda di Vistiq Invitation:\n\nLink: ${window.location.origin}/login\nEmail: ${newClientCredentials.email}\nPassword: ${newClientCredentials.password}\n\nLewat dashboard ini Anda bisa generate link undangan per nama tamu, lihat RSVP, dan edit undangan.\n\nSupaya undangannya bisa langsung dipakai, mohon siapkan data berikut untuk diisi di dashboard:\n${checklist}\n\nKalau ada pertanyaan, jangan sungkan hubungi kami ya. Terima kasih!`;
-  };
-
-  const copyClientCredentials = async () => {
-    if (!newClientCredentials) return;
-
-    await navigator.clipboard.writeText(clientCredentialsMessage());
-    alert("Pesan berhasil disalin, tinggal paste ke WhatsApp client.");
-  };
-
-  const clientWaLink = () => {
-    if (!newClientCredentials?.whatsapp) return "";
-    return `https://wa.me/${toWaNumber(newClientCredentials.whatsapp)}?text=${encodeURIComponent(clientCredentialsMessage())}`;
   };
 
   const updateStatus = async (id: string, status: string) => {
@@ -378,30 +360,13 @@ export default function ClientsPage() {
             {addingClient ? "Menyimpan..." : "Simpan Client"}
           </button>
 
-          {newClientCredentials && (
-            <div id="admin-client-credentials" className={styles.linkBox} style={{ marginTop: 16 }}>
-              <p style={{ margin: "0 0 8px", fontWeight: 600 }}>
-                {newClientCredentials.kind === "reset"
-                  ? `Password ${newClientCredentials.name} berhasil direset:`
-                  : `Akun login ${newClientCredentials.name} berhasil dibuat:`}
-              </p>
-              <p style={{ margin: 0 }}>Email: {newClientCredentials.email}</p>
-              <p style={{ margin: "0 0 12px" }}>{newClientCredentials.kind === "reset" ? "Password sementara" : "Password"}: {newClientCredentials.password}</p>
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                <button onClick={copyClientCredentials} className={styles.exportButton}>
-                  Copy Pesan untuk Dikirim ke Client
-                </button>
-                {newClientCredentials.whatsapp && (
-                  <a href={clientWaLink()} target="_blank" rel="noopener noreferrer" className={styles.button}>
-                    Kirim ke WA Otomatis
-                  </a>
-                )}
-                <button onClick={() => setNewClientCredentials(null)} type="button" className={styles.button} style={{ background: "#64748b" }}>
-                  Tutup
-                </button>
-              </div>
-            </div>
-          )}
+          {newClientCredentials && <ClientHandoffDialog
+            key={`${newClientCredentials.email}:${newClientCredentials.password}`}
+            {...newClientCredentials}
+            message={clientCredentialsMessage()}
+            onClose={() => setNewClientCredentials(null)}
+          />}
+
         </section>
 
         <section className={styles.tableWrap}>

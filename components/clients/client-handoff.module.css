@@ -1,0 +1,24 @@
+.dialog{position:fixed;inset:0;margin:auto;width:min(600px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:24px;background:#fff;color:#15324c;box-shadow:0 28px 90px #081f3c55;overflow:auto;overscroll-behavior:contain;font-family:Arial,sans-serif}
+.dialog::backdrop{background:#071b36ac;backdrop-filter:blur(5px)}
+.header{padding:26px 28px 22px;background:linear-gradient(130deg,#eaf5ff,#f5f9ff);border-bottom:1px solid #dceafa}
+.badge{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#1863ad}
+.header h2{font-size:24px;line-height:1.3;letter-spacing:-.5px;margin:10px 0;color:#0c2d4a}
+.header p,.body p{font-size:13px;line-height:1.65;margin:8px 0 0}
+.body{padding:22px 28px 26px}
+.loginCard,.guestCard{border:1px solid #c8dff4;border-radius:16px;padding:18px;background:#f5faff;margin-bottom:14px}
+.guestCard{border-color:#e1e8ef;background:#fbfcfe}
+.cardTitle{display:flex;gap:10px;align-items:center}
+.cardTitle span{width:26px;height:26px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:#1764ad;color:#fff;font-size:12px;font-weight:800}
+.guestCard .cardTitle span{background:#e9eff4;color:#42607a}
+.cardTitle h3{margin:0;font-size:15px;font-weight:800}
+.loginCard dl{display:grid;grid-template-columns:105px minmax(0,1fr);font-size:13px;line-height:1.65;margin:16px 0 0;gap:7px 10px}
+.loginCard dt{color:#56718a}.loginCard dd{margin:0;overflow-wrap:anywhere;font-weight:700;user-select:text}
+.note{color:#5c7186;font-size:12px!important}.url{font-size:13px;overflow-wrap:anywhere;margin-top:12px;font-weight:700;user-select:text}
+.activation{background:#fff8e7;border:1px solid #f3dda6;padding:12px 14px;border-radius:12px;color:#785213;margin:0 0 14px!important}
+.actions{display:grid;gap:10px;margin-top:20px}
+.primary,.whatsapp,.continue{display:block;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:14px 16px;font-size:14px;font-weight:750;line-height:1.4;cursor:pointer;font-family:inherit;min-height:48px}
+.primary{background:#1863ad;color:#fff}.whatsapp{background:#e9f7ef;color:#13643b;border:1px solid #bedfca}.continue{width:100%;background:#edf2f7;color:#274863;margin-top:14px}
+.primary:disabled,.continue:disabled{opacity:.45;cursor:not-allowed}
+.primary:focus-visible,.whatsapp:focus-visible,.continue:focus-visible,.manual:focus-visible{outline:3px solid #77b9f6;outline-offset:3px}
+.status{color:#345d7e;min-height:20px}.manual{width:100%;box-sizing:border-box;min-height:150px;border:1px solid #cad8e5;border-radius:10px;padding:12px;margin-top:12px;font:12px/1.6 Arial,sans-serif;resize:vertical}
+@media(max-width:480px){.header{padding:22px 18px 18px}.header h2{font-size:21px}.body{padding:18px}.loginCard,.guestCard{padding:14px}.loginCard dl{grid-template-columns:1fr;gap:2px}.loginCard dd{margin-bottom:7px}.dialog{border-radius:20px}}

@@ -14,6 +14,8 @@ import { MUSIC_LIBRARY } from "@/lib/musicLibrary";
 import { uploadMediaToR2 } from "@/lib/uploadMedia";
 import { INVITATION_ACTIVATION_FEE } from "@/lib/resellerBilling";
 import { useSavedInvitation } from "@/hooks/useSavedInvitation";
+import ClientHandoffDialog from "@/components/clients/ClientHandoffDialog";
+import type { ClientHandoff } from "@/lib/clientHandoff";
 import styles from "@/styles/dashboard.module.css";
 
 const ADMIN_WHATSAPP = "6281371338032";
@@ -35,6 +37,8 @@ type Reseller = {
 type Client = {
   id: string;
   name: string;
+  email?: string;
+  whatsapp?: string;
 };
 
 type Invitation = {
@@ -156,16 +160,28 @@ export default function ResellerInvitationsPage() {
   const [loading, setLoading] = useState(true);
   const savedId = useSavedInvitation(loading);
   const [saving, setSaving] = useState(false);
+  const [handoff, setHandoff] = useState<ClientHandoff | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [activatingId, setActivatingId] = useState<number | null>(null);
   const [payingId, setPayingId] = useState<number | null>(null);
 
   const [form, setForm] = useState<FormState>(initialForm);
 
+  useEffect(() => {
+    const onClientCreated = (event: Event) => {
+      const client = (event as CustomEvent<Client>).detail;
+      if (!client?.id || !client.email) return;
+      setClients((current) => [client, ...current.filter((item) => item.id !== client.id)]);
+      setForm((current) => ({ ...current, client_id: client.id }));
+    };
+    window.addEventListener("vistiq:client-created", onClientCreated);
+    return () => window.removeEventListener("vistiq:client-created", onClientCreated);
+  }, []);
+
   const fetchData = async (resellerId: string) => {
     const { data: clientsData } = await supabase
       .from("clients")
-      .select("id, name")
+      .select("id, name, email, whatsapp")
       .eq("reseller_id", resellerId)
       .order("created_at", { ascending: false });
 
@@ -405,13 +421,14 @@ export default function ResellerInvitationsPage() {
 
     setForm(initialForm);
     if (reseller) fetchData(reseller.id);
-    alert(
-      reseller?.billing_model === "per_invitation"
-        ? `Undangan berhasil dibuat sebagai draft. Bayar aktivasi Rp${INVITATION_ACTIVATION_FEE.toLocaleString("id-ID")} dari daftar di bawah agar undangan aktif.`
-        : reseller?.package === "reseller_brand"
-        ? "Undangan berhasil dibuat sebagai draft. Aktifkan melalui tombol Aktifkan Undangan pada daftar di bawah."
-        : "Undangan berhasil dibuat sebagai draft. Hubungi admin Vistiq untuk verifikasi dan aktivasi.",
-    );
+    const client = clients.find((item) => item.id === payload.client_id);
+    setHandoff({
+      kind: "invitation", name: client?.name || "Client", email: client?.email, whatsapp: client?.whatsapp,
+      invitationUrl: publicInvitationUrl(cleanSlug), invitationActive: false,
+      activationNote: reseller?.billing_model === "per_invitation"
+        ? `Undangan masih draft. Bayar aktivasi Rp${INVITATION_ACTIVATION_FEE.toLocaleString("id-ID")} di daftar undangan agar link tamu bisa digunakan. Akun client yang belum aktif ikut aktif setelah pembayaran.`
+        : "Undangan masih draft. Hubungi admin untuk verifikasi dan aktivasi sebelum link dibagikan kepada tamu.",
+    });
   };
 
   const copyLink = async (slug: string) => {
@@ -511,6 +528,7 @@ export default function ResellerInvitationsPage() {
 
   return (
     <main className={styles.page} style={brandStyle}>
+      {handoff && <ClientHandoffDialog {...handoff} continueLabel="Lanjut ke Daftar Undangan" onClose={() => setHandoff(null)} />}
       <DashboardSidebar
         brandTop={brandName ? brandName.toUpperCase() : "VISTIQ"}
         brandBottom={reseller?.package === "reseller_brand" ? "Mitra Brand" : "Reseller"}

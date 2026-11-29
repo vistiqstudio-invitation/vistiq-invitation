@@ -8,6 +8,8 @@ import DashboardSidebar from "@/components/admin/DashboardSidebar";
 import { themeList, aqiqahThemeList, khitanThemeList, birthdayThemeList } from "@/lib/theme";
 import ThemePreviewPanel from "@/components/ThemePreviewPanel";
 import { useSavedInvitation } from "@/hooks/useSavedInvitation";
+import ClientHandoffDialog from "@/components/clients/ClientHandoffDialog";
+import type { ClientHandoff } from "@/lib/clientHandoff";
 import styles from "@/styles/dashboard.module.css";
 
 const NAV_ITEMS = [
@@ -53,6 +55,7 @@ export default function InvitationsPage() {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [clientsById, setClientsById] = useState<Record<string, ClientInfo>>({});
   const [loading, setLoading] = useState(true);
+  const [handoff, setHandoff] = useState<ClientHandoff | null>(null);
   const savedId = useSavedInvitation(loading);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -233,7 +236,8 @@ export default function InvitationsPage() {
     setForm(initialForm);
 
     fetchInvitations();
-    alert("Undangan berhasil dibuat.");
+    setHandoff({ kind: "invitation", name: "Client", invitationUrl: publicInvitationUrl(cleanSlug), invitationActive: payload.is_active,
+      activationNote: "Undangan ini dibuat tanpa akun client yang terhubung. Untuk akses edit mandiri, siapkan akun dan hubungkan undangan ke client melalui dashboard admin." });
   };
 
   const updateActive = async (id: string, is_active: boolean) => {
@@ -284,6 +288,7 @@ export default function InvitationsPage() {
 
   return (
     <main className={styles.page}>
+      {handoff && <ClientHandoffDialog {...handoff} continueLabel="Lanjut ke Daftar Undangan" onClose={() => setHandoff(null)} />}
       <DashboardSidebar
         brandTop="VISTIQ"
         brandBottom="Invitation"
