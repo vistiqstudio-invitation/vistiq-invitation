@@ -237,7 +237,7 @@ export default function InvitationsPage() {
 
     fetchInvitations();
     setHandoff({ kind: "invitation", name: "Client", invitationUrl: publicInvitationUrl(cleanSlug), invitationActive: payload.is_active,
-      activationNote: "Undangan ini dibuat tanpa akun client yang terhubung. Untuk akses edit mandiri, siapkan akun dan hubungkan undangan ke client melalui dashboard admin." });
+      resellerNote: "Undangan ini dibuat tanpa akun client yang terhubung. Untuk akses edit mandiri, siapkan akun dan hubungkan undangan ke client melalui dashboard admin." });
   };
 
   const updateActive = async (id: string, is_active: boolean) => {

@@ -19,7 +19,7 @@ export default function ClientHandoffDialog(props: Props) {
   const [copying, setCopying] = useState(false);
   const generatedMessage = clientHandoffMessage(props);
   const message = props.message
-    ? `${props.message}${props.activationNote ? `\n\n${props.activationNote}` : ""}\n\nPENTING: Link login di atas khusus client untuk mengelola undangan. Jangan bagikan email/password kepada tamu. Link untuk tamu berbeda dan dibagikan setelah undangan aktif.`
+    ? `${props.message}\n\nPENTING: Link login di atas khusus client untuk mengelola undangan. Jangan bagikan email/password kepada tamu. Link untuk tamu berbeda. Kami akan mengabari ketika undangan siap dibagikan.`
     : generatedMessage;
   const whatsappUrl = clientHandoffWhatsApp(props.whatsapp, message);
 
@@ -75,7 +75,7 @@ export default function ClientHandoffDialog(props: Props) {
           <p>Link untuk membuka undangan dan mengisi RSVP. Tamu tidak membutuhkan akun login.</p>
           {props.invitationUrl ? <><div className={styles.url}>{props.invitationUrl}</div><p className={styles.note}>{props.invitationActive ? "Sudah aktif — boleh dibagikan ke tamu." : "Masih draft — bagikan ke tamu setelah aktivasi selesai."}</p></> : <p className={styles.note}>Link tamu tersedia setelah undangan dibuat. Selesaikan data dan aktivasi undangan sebelum membagikannya.</p>}
         </section>
-        {props.activationNote && <p className={styles.activation}>{props.activationNote}</p>}
+        {props.resellerNote && <div className={styles.activation}><strong>Petunjuk dashboard — tidak ikut dikirim ke client</strong><p>{props.resellerNote}</p></div>}
         {props.children}
         <div className={styles.actions}>
           <button type="button" className={styles.primary} onClick={copy} disabled={copying}>{copying ? "Menyalin…" : invitationOnly ? "Salin Link & Info Undangan" : "Salin Info Login untuk Client"}</button>

@@ -425,7 +425,7 @@ export default function ResellerInvitationsPage() {
     setHandoff({
       kind: "invitation", name: client?.name || "Client", email: client?.email, whatsapp: client?.whatsapp,
       invitationUrl: publicInvitationUrl(cleanSlug), invitationActive: false,
-      activationNote: reseller?.billing_model === "per_invitation"
+      resellerNote: reseller?.billing_model === "per_invitation"
         ? `Undangan masih draft. Bayar aktivasi Rp${INVITATION_ACTIVATION_FEE.toLocaleString("id-ID")} di daftar undangan agar link tamu bisa digunakan. Akun client yang belum aktif ikut aktif setelah pembayaran.`
         : "Undangan masih draft. Hubungi admin untuk verifikasi dan aktivasi sebelum link dibagikan kepada tamu.",
     });

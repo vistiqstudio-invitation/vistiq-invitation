@@ -448,8 +448,8 @@ test('client handoff clearly separates private login details from the guest link
   assert.ok(message.includes(CLIENT_LOGIN_URL));
   assert.match(message, /Jangan bagikan informasi login kepada tamu/);
   assert.match(message, /LINK UNDANGAN UNTUK TAMU/);
-  assert.match(message, /masih draft/);
-  assert.doesNotMatch(message, /Link ini sudah aktif/);
+  assert.match(message, /sedang disiapkan/);
+  assert.doesNotMatch(message, /Link ini siap dibagikan/);
   const existing = clientHandoffMessage({ name: 'Client', email: 'client@example.test', kind: 'invitation' });
   assert.match(existing, /password akun yang sudah Anda terima sebelumnya/);
   assert.doesNotMatch(existing, /Password: undefined/);
@@ -464,7 +464,7 @@ test('WhatsApp handoff requires a valid recipient and safely encodes the private
   assert.equal(clientHandoffWhatsApp('123', 'private'), null);
 });
 
-function handoffHarness(writeText, whatsapp = '') {
+function handoffHarness(writeText, whatsapp = '', data = {}) {
   const states = []; let cursor = 0; let closed = 0;
   const element = (type, props) => ({ type, props: props || {} });
   const Dialog = load('components/clients/ClientHandoffDialog.tsx', {
@@ -479,7 +479,7 @@ function handoffHarness(writeText, whatsapp = '') {
     'react/jsx-runtime': { jsx: element, jsxs: element },
     './client-handoff.module.css': {},
   }, { navigator: { clipboard: { writeText } } }).default;
-  function render() { cursor = 0; return Dialog({ name: 'Client', email: 'client@example.test', password: 'sample-only', whatsapp, onClose: () => closed++ }); }
+  function render() { cursor = 0; return Dialog({ name: 'Client', email: 'client@example.test', password: 'sample-only', whatsapp, ...data, onClose: () => closed++ }); }
   function find(tree, predicate) {
     if (!tree || typeof tree !== 'object') return;
     if (Array.isArray(tree)) { for (const node of tree) { const hit = find(node, predicate); if (hit) return hit; } return; }
@@ -522,4 +522,36 @@ test('WhatsApp preparation unlocks continue without claiming the message was sen
   tree = h.render();
   assert.equal(h.find(tree, e => e.type === 'button' && e.props.children === 'Selesai, Kembali ke Dashboard').props.disabled, false);
   assert.match(h.find(tree, e => e.props.role === 'status').props.children, /Tekan Kirim di WhatsApp/);
+});
+
+test('client messages never include dashboard-only activation instructions', () => {
+  const { clientHandoffMessage } = load('lib/clientHandoff.ts');
+  for (const kind of ['created', 'reset', 'invitation']) {
+    const message = clientHandoffMessage({
+      kind, name: 'Client', email: 'client@example.test', password: 'sample-only',
+      invitationUrl: kind === 'invitation' ? 'https://www.vistiqinvitation.com/contoh' : undefined,
+      invitationActive: false,
+      resellerNote: 'Lalu bayar aktivasi Rp20.000 saat siap dipublikasikan. INSTRUKSI_INTERNAL',
+    });
+    assert.doesNotMatch(message, /20[.,]?000|aktivasi|INSTRUKSI_INTERNAL/i);
+    assert.match(message, /client@example.test/);
+    assert.match(message, /https:\/\/www.vistiqinvitation.com\/login/);
+  }
+});
+
+test('copy and WhatsApp share only the client message, including when a custom message is supplied', async () => {
+  for (const message of [undefined, 'Halo Client, berikut akun login Anda: client@example.test']) {
+    let copied = '';
+    const h = handoffHarness(async value => { copied = value; }, '081234567890', {
+      message, resellerNote: 'Reseller wajib bayar aktivasi Rp20.000. INSTRUKSI_INTERNAL',
+    });
+    const tree = h.render();
+    const whatsapp = h.find(tree, e => e.type === 'a' && e.props.children === 'Buka WhatsApp Client');
+    const sentText = new URL(whatsapp.props.href).searchParams.get('text');
+    assert.doesNotMatch(sentText, /20[.,]?000|aktivasi|INSTRUKSI_INTERNAL/i);
+    await h.find(tree, e => e.type === 'button' && e.props.children === 'Salin Info Login untuk Client').props.onClick();
+    assert.equal(copied, sentText);
+    assert.match(copied, /client@example.test/);
+    assert.ok(h.find(tree, e => e.type === 'p' && e.props.children === 'Reseller wajib bayar aktivasi Rp20.000. INSTRUKSI_INTERNAL'));
+  }
 });

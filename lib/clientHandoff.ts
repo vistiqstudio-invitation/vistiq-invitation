@@ -8,7 +8,8 @@ export type ClientHandoff = {
   whatsapp?: string;
   invitationUrl?: string;
   invitationActive?: boolean;
-  activationNote?: string;
+  /** Dashboard-only instructions. Never include in messages sent to clients. */
+  resellerNote?: string;
 };
 
 export function clientHandoffMessage(data: ClientHandoff) {
@@ -20,11 +21,10 @@ export function clientHandoffMessage(data: ClientHandoff) {
   }
   if (data.invitationUrl) {
     lines.push("", "LINK UNDANGAN UNTUK TAMU", data.invitationUrl,
-      data.invitationActive ? "Link ini sudah aktif dan dapat dibagikan kepada tamu." : "Undangan masih draft. Jangan bagikan kepada tamu sebelum aktivasi selesai.");
+      data.invitationActive ? "Link ini siap dibagikan kepada tamu." : "Undangan sedang disiapkan. Kami akan mengabari ketika link undangan siap dibagikan kepada tamu.");
   } else {
-    lines.push("", "Link undangan untuk tamu berbeda dari link login di atas. Link tamu diberikan setelah undangan dibuat dan aktif.");
+    lines.push("", "Link undangan untuk tamu berbeda dari link login di atas. Kami akan memberikan link tamu ketika undangan sudah siap dibagikan.");
   }
-  if (data.activationNote) lines.push("", data.activationNote);
   if (data.password) lines.push("", "Silakan ganti password melalui dashboard setelah berhasil login.");
   return lines.join("\n");
 }

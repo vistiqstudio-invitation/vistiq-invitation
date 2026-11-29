@@ -272,7 +272,7 @@ export default function ResellerClientsPage() {
       return `Halo ${newClientCredentials.name}, pesanan undangan digital Anda sudah dibuat.\n\nTotal pembayaran: Rp ${newClientCredentials.salePrice.toLocaleString("id-ID")}\nBayar aman melalui Midtrans di link berikut:\n${newClientCredentials.paymentUrl}\n\nAkun dashboard yang sudah disiapkan:\nLink: ${CLIENT_LOGIN_URL}\nEmail: ${newClientCredentials.email}\nPassword: ${newClientCredentials.password}\n\nData yang perlu disiapkan:\n${checklist}\n\nTerima kasih!`;
     }
 
-    return `Halo ${newClientCredentials.name}, akun dashboard undangan Anda di ${dashboardBrand} sudah disiapkan.\n\nLink: ${CLIENT_LOGIN_URL}\nEmail: ${newClientCredentials.email}\nPassword: ${newClientCredentials.password}\n\nLink undangan akan dapat dibagikan setelah proses aktivasi selesai.\n\nMohon siapkan data berikut:\n${checklist}\n\nKalau ada pertanyaan, jangan sungkan hubungi kami ya. Terima kasih!`;
+    return `Halo ${newClientCredentials.name}, akun dashboard undangan Anda di ${dashboardBrand} sudah disiapkan.\n\nLink: ${CLIENT_LOGIN_URL}\nEmail: ${newClientCredentials.email}\nPassword: ${newClientCredentials.password}\n\nUndangan sedang disiapkan. Kami akan mengabari ketika link undangan siap dibagikan.\n\nMohon siapkan data berikut:\n${checklist}\n\nKalau ada pertanyaan, jangan sungkan hubungi kami ya. Terima kasih!`;
   };
 
   const renewClientPayment = async (transactionId: string) => {
@@ -472,7 +472,7 @@ export default function ResellerClientsPage() {
                 key={`${newClientCredentials.email}:${newClientCredentials.password}`}
                 {...newClientCredentials}
                 message={newClientCredentials.kind === "reset" ? undefined : clientCredentialsMessage()}
-                activationNote={usesActivationFee ? "Client dapat login setelah aktivasi undangannya selesai. Reseller tetap dapat mengisi data dan melihat preview draft dari dashboard reseller." : undefined}
+                resellerNote={usesActivationFee ? "Client dapat login setelah aktivasi undangannya selesai. Reseller tetap dapat mengisi data dan melihat preview draft dari dashboard reseller." : undefined}
                 onClose={() => setNewClientCredentials(null)}
               >
                 {legacyStandardReseller && newClientCredentials.paymentUrl && <a href={newClientCredentials.paymentUrl} target="_blank" rel="noreferrer" className={styles.button}>Buka Link Pembayaran Midtrans</a>}
