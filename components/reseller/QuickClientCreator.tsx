@@ -100,7 +100,7 @@ export default function QuickClientCreator() {
 
   if (credentials) return <ClientHandoffDialog
     name={form.name} email={credentials.email} password={credentials.password} whatsapp={form.whatsapp}
-    resellerNote="Client dapat login setelah undangan diaktifkan. Lanjutkan membuat undangan, isi datanya, lalu bayar aktivasi Rp20.000 saat siap dipublikasikan."
+    resellerNote="Lanjutkan membuat undangan dan lengkapi datanya. Aktivasi undangan diurus oleh reseller melalui dashboard reseller. Client hanya membayar sesuai penawaran reseller."
     continueLabel="Lanjut Buat Undangan"
     onClose={finish}
   />;
