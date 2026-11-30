@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type FormEvent } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { useInvitation } from "@/components/InvitationProvider";
 import { useMusicPlayer } from "@/hooks/useMusicPlayer";
@@ -26,9 +26,20 @@ function Art({ file, motion, className = "", eager = false }: { file: string; mo
 }
 
 function Heading({ children, ribbon = false }: { children: string; ribbon?: boolean }) {
+  const blush = useContext(ArtThemeContext);
+  const curveId = useId();
+  const curved = ribbon && blush;
   return <div className={ribbon ? s.ribbon : s.heading}>
     {ribbon && <Art file="11_ribbon_banner" motion="ribbonFloat" />}
-    <h2>{children}</h2>
+    <h2 className={curved ? blushStyles.curvedHeading : undefined}>
+      {curved ? <>
+        <span className={blushStyles.accessibleHeading}>{children}</span>
+        <svg className={blushStyles.curvedText} viewBox="0 0 360 132" aria-hidden="true" focusable="false">
+          <defs><path id={curveId} d="M 54 89 Q 180 51 306 89" /></defs>
+          <text><textPath href={`#${curveId}`} startOffset="50%" textAnchor="middle">{children}</textPath></text>
+        </svg>
+      </> : children}
+    </h2>
   </div>;
 }
 
