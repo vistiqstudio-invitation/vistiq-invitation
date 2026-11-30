@@ -55,3 +55,6 @@
 :global(body:has([data-wedding-theme="luxury-art-garden"], [data-wedding-theme="luxury-art-love-paradise"])) .controls {
   bottom: max(126px, calc(env(safe-area-inset-bottom) + 114px));
 }
+
+:global(body:has([data-wedding-theme="blush-floral-aqiqah"])) .scroll { background: #955f70; border-color: #c2a47b; }
+:global(body:has([data-wedding-theme="blush-floral-aqiqah"])) .music { background: #fbf5ef; color: #955f70; border-color: #c2a47b; }

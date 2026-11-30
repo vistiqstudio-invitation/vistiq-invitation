@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { useInvitation } from "@/components/InvitationProvider";
 import { useMusicPlayer } from "@/hooks/useMusicPlayer";
@@ -9,10 +9,20 @@ import { useCountdown } from "@/hooks/useCountdown";
 import { invitationCopy } from "@/lib/invitationCopy";
 import type { AqiqahInvitationData } from "@/types/aqiqah";
 import s from "./style.module.css";
+import blushStyles from "../blush-floral-aqiqah/style.module.css";
 
-const ASSETS = "/themes/little-moon-aqiqah/";
+const ArtThemeContext = createContext(false);
+const BLUSH_ART: Record<string, string> = {
+  "02_star_cluster": "07_star_cluster",
+  "05_mosque_silhouette": "12_bottom_decor",
+  "07_flower_leaves": "05_flower_cluster",
+  "10_footer_ornament": "10_footer_floral",
+};
 function Art({ file, motion, className = "", eager = false }: { file: string; motion: string; className?: string; eager?: boolean }) {
-  return <div className={`${s.art} ${className}`} data-art={file} aria-hidden="true"><img src={`${ASSETS}${file}.webp`} alt="" className={s[motion]} loading={eager ? "eager" : "lazy"} decoding="async" /></div>;
+  const blush = useContext(ArtThemeContext);
+  const resolved = blush ? BLUSH_ART[file] || file : file;
+  const folder = blush ? "blush-floral-aqiqah" : "little-moon-aqiqah";
+  return <div className={`${s.art} ${className}`} data-art={resolved} aria-hidden="true"><img src={`/themes/${folder}/${resolved}.webp`} alt="" className={s[motion] || blushStyles[motion]} loading={eager ? "eager" : "lazy"} decoding="async" /></div>;
 }
 
 function Heading({ children, ribbon = false }: { children: string; ribbon?: boolean }) {
@@ -127,7 +137,8 @@ function Music({ url }: { url: string | null }) {
   return <><audio ref={audioRef} src={url} loop preload="none" /><button className={s.musicButton} onClick={() => void toggle().catch(() => {})} aria-label={isPlaying ? "Jeda musik" : "Putar musik"}>♪</button></>;
 }
 
-export default function LittleMoonAqiqah({ invitation: i }: { invitation: AqiqahInvitationData }) {
+export default function LittleMoonAqiqah({ invitation: i, appearance = "moon" }: { invitation: AqiqahInvitationData; appearance?: "moon" | "blush" }) {
+  const blush = appearance === "blush";
   const { opened, setOpened } = useInvitation();
   const guest = useSearchParams().get("to")?.trim() || "";
   const root = useMoonMotion(opened);
@@ -155,21 +166,22 @@ export default function LittleMoonAqiqah({ invitation: i }: { invitation: Aqiqah
     return () => { document.body.style.overflow = previous; };
   }, [selectedPhoto]);
 
-  return <div ref={root} className={s.root}>
-    {!opened ? <section className={s.cover} data-scene data-visible="true">
+  return <ArtThemeContext.Provider value={blush}><div ref={root} className={`${s.root} ${blush ? blushStyles.root : ""}`}>
+    {!opened ? <section className={`${s.cover} ${blush ? blushStyles.cover : ""}`} data-scene data-visible="true">
       <Art file="04_lantern" motion="lantern" className={s.coverLantern} eager />
       <Art file="02_star_cluster" motion="stars" className={s.coverStars} eager />
       <p className={s.eyebrow}>Sebuah anugerah, sejuta rasa syukur</p>
       <Art file="01_crescent_moon" motion="moon" className={s.coverMoon} eager />
       <Art file="03_cloud" motion="cloud" className={s.coverCloud} eager />
+      {blush && <Art file="02_butterfly" motion="butterfly" className={blushStyles.coverButterfly} eager />}
       <p className={s.eyebrow}>Tasyakuran Aqiqah</p>
       <h1>{i.baby.name}</h1>
       {parents && <><p className={s.small}>{childWord} dari</p><p className={s.parentNames}>{parents}</p></>}
       <div className={s.guest}><p>Kepada Yth.<br />Bapak/Ibu/Saudara/i</p>{guest && <h2>{guest}</h2>}</div>
       <button className={s.button} onClick={() => { setOpened(true); window.scrollTo(0, 0); }}>Buka Undangan <span aria-hidden="true">↗</span></button>
-      <Art file="05_mosque_silhouette" motion="mosque" className={s.coverMosque} eager />
+      <Art file="05_mosque_silhouette" motion={blush ? "bottomFloat" : "mosque"} className={`${s.coverMosque} ${blush ? blushStyles.coverBottom : ""}`} eager />
     </section> : <>
-      <section className={`${s.scene} ${s.welcome}`} id="home" data-opening-hero data-scene>
+      <section className={`${s.scene} ${s.welcome} ${blush ? blushStyles.welcome : ""}`} id="home" data-opening-hero data-scene>
         <Art file="02_star_cluster" motion="stars" className={s.cornerStars} />
         <Art file="01_crescent_moon" motion="moon" className={s.introMoon} />
         <p className={s.arabic} lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
@@ -179,10 +191,10 @@ export default function LittleMoonAqiqah({ invitation: i }: { invitation: Aqiqah
         <Art file="10_footer_ornament" motion="footerFloat" className={s.dividerArt} />
       </section>
 
-      <section className={`${s.scene} ${s.profile}`} id="baby" data-scene>
+      <section className={`${s.scene} ${s.profile} ${blush ? blushStyles.profile : ""}`} id="baby" data-scene>
         <p className={s.eyebrow}>Dengan penuh rasa syukur</p>
         <Heading>Permata Hati Kami</Heading>
-        <figure className={s.portrait}>
+        <figure className={`${s.portrait} ${blush ? blushStyles.portrait : ""}`}>
           {i.baby.photo ? <img className={s.babyPhoto} src={i.baby.photo} alt={i.baby.name} loading="lazy" /> : <div className={s.photoPlaceholder}><span>✦</span><p>Anugerah terindah</p></div>}
           <Art file="09_photo_frame" motion="frame" className={s.photoFrame} />
         </figure>
@@ -192,7 +204,7 @@ export default function LittleMoonAqiqah({ invitation: i }: { invitation: Aqiqah
         <Art file="07_flower_leaves" motion="leaves" className={s.profileFlower} />
       </section>
 
-      {i.event && <section className={`${s.scene} ${s.event}`} id="event" data-scene>
+      {i.event && <section className={`${s.scene} ${s.event} ${blush ? blushStyles.event : ""}`} id="event" data-scene>
         <Heading ribbon>Acara Aqiqah</Heading>
         <Art file="06_islamic_arch" motion="arch" className={s.eventArch} />
         <div className={`${s.card} ${s.eventCard}`}>
@@ -209,17 +221,18 @@ export default function LittleMoonAqiqah({ invitation: i }: { invitation: Aqiqah
         </div>}
       </section>}
 
-      {gallery.length > 0 && <section className={`${s.scene} ${s.gallerySection}`} id="gallery" data-scene>
+      {gallery.length > 0 && <section className={`${s.scene} ${s.gallerySection} ${blush ? blushStyles.gallerySection : ""}`} id="gallery" data-scene>
         <Art file="03_cloud" motion="cloud" className={s.galleryCloud} />
         <p className={s.eyebrow}>Cerita kecil, kenangan indah</p><Heading>Galeri Ananda</Heading>
         <p className={s.small}>Geser untuk melihat foto · Sentuh untuk memperbesar</p>
         <div className={s.gallery} aria-label="Galeri foto bayi">{gallery.map((photo, index) => <button className={s.galleryPhoto} key={`${photo}-${index}`} aria-label={`Perbesar foto ${index + 1}`} onClick={event => { photoButton.current = event.currentTarget; setSelectedPhoto(index); setGalleryStatus(""); }}><img src={photo} alt={`Kenangan ${i.baby.name}, foto ${index + 1}`} loading="lazy" /></button>)}</div>
         <Art file="02_star_cluster" motion="stars" className={s.galleryStars} />
+        {blush && <Art file="02_butterfly" motion="butterfly" className={blushStyles.galleryButterfly} />}
       </section>}
 
       {i.videoUrl && <section className={s.scene} data-scene><Heading>Kenangan Bergerak</Heading>{/\.(mp4|webm)(?:[?#]|$)/i.test(i.videoUrl) ? <video className={s.video} src={i.videoUrl} controls preload="metadata" /> : <iframe className={s.video} title="Video ananda" src={i.videoUrl.replace(/https?:\/\/youtu\.be\/([^?]+)/, "https://www.youtube.com/embed/$1").replace(/https?:\/\/(?:www\.)?youtube\.com\/watch\?v=([^&]+).*/, "https://www.youtube.com/embed/$1")} allowFullScreen loading="lazy" />}</section>}
 
-      <section className={`${s.scene} ${s.prayer}`} data-scene>
+      <section className={`${s.scene} ${s.prayer} ${blush ? blushStyles.prayer : ""}`} data-scene>
         <Art file="04_lantern" motion="lantern" className={s.prayerLantern} />
         <p className={s.eyebrow}>Semoga berkah selalu menyertai</p><Heading>Doa untuk Ananda</Heading>
         <p>{i.opening.quote || `Ya Allah, jadikanlah ${i.baby.name} anak yang ${i.baby.gender === "P" ? "salehah" : "saleh"}, sehat, berbakti kepada kedua orang tua, dan senantiasa dalam lindungan serta kasih sayang-Mu.`}</p>
@@ -235,7 +248,7 @@ export default function LittleMoonAqiqah({ invitation: i }: { invitation: Aqiqah
         {i.gifts.map((account, index) => <div key={index} className={`${s.card} ${s.giftCard}`}><p className={s.eyebrow}>{account.owner}</p><h3>{account.bankName}</h3><p className={s.accountNumber}>{account.accountNumber}</p>{account.accountName && <p>a.n. {account.accountName}</p>}{account.accountNumber && <Copy value={account.accountNumber} />}</div>)}
       </section>}
 
-      <footer className={`${s.scene} ${s.footer}`} data-scene>
+      <footer className={`${s.scene} ${s.footer} ${blush ? blushStyles.footer : ""}`} data-scene>
         <Art file="10_footer_ornament" motion="footerFloat" className={s.dividerArt} />
         <Heading>Terima Kasih</Heading><p>{i.closingGreeting || invitationCopy.aqiqah.closing}</p>
         <p>Wassalamu’alaikum Warahmatullahi Wabarakatuh</p><h2>{i.baby.name}</h2>{parents && <p>Keluarga {parents}</p>}
@@ -250,5 +263,5 @@ export default function LittleMoonAqiqah({ invitation: i }: { invitation: Aqiqah
       <img src={gallery[selectedPhoto]} alt={`Foto ${selectedPhoto + 1} dari ${gallery.length}`} onError={() => setGalleryStatus("Foto tidak dapat dimuat. Silakan pilih foto berikutnya.")} onTouchStart={event => { touchStart.current = event.changedTouches[0].clientX; }} onTouchEnd={event => { if (touchStart.current === null) return; const delta = event.changedTouches[0].clientX - touchStart.current; if (delta < -35) nextPhoto(); if (delta > 35) previousPhoto(); touchStart.current = null; }} />
       <div className={s.lightboxControls}><button onClick={previousPhoto} aria-label="Foto sebelumnya">←</button><p>{selectedPhoto + 1} / {gallery.length}</p><button onClick={nextPhoto} aria-label="Foto berikutnya">→</button></div><p role="status">{galleryStatus}</p>
     </dialog>}
-  </div>;
+  </div></ArtThemeContext.Provider>;
 }

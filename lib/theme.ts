@@ -2,6 +2,7 @@ import type { InvitationData } from "@/types/invitation";
 import type { AqiqahInvitationData } from "@/types/aqiqah";
 import type { KhitanInvitationData } from "@/types/khitan";
 import type { BirthdayInvitationData } from "@/types/birthday";
+import BlushFloralAqiqah from "@/themes/blush-floral-aqiqah/BlushFloralAqiqah";
 import LittleMoonAqiqah from "@/themes/little-moon-aqiqah/LittleMoonAqiqah";
 import AkikahNur from "@/themes/akikah-nur/AkikahNur";
 import AkikahZaitun from "@/themes/akikah-zaitun/AkikahZaitun";
@@ -229,10 +230,12 @@ export const themeList: ThemeMeta[] = allWeddingThemes.filter(
 );
 
 export const aqiqahThemeRegistry: Record<string,(props:{invitation:AqiqahInvitationData})=>React.JSX.Element> = {
+  "blush-floral-aqiqah": BlushFloralAqiqah,
   "little-moon-aqiqah": LittleMoonAqiqah,
   "akikah-nur": AkikahNur,"akikah-zaitun": AkikahZaitun,"akikah-ceria": AkikahCeria,"akikah-anugerah": AkikahAnugerah,"akikah-safir": AkikahSafir,"akikah-kasih": AkikahKasih,"akikah-damai": AkikahDamai,
 };
 export const aqiqahThemeList: ThemeMeta[] = [
+  {key:"blush-floral-aqiqah",label:"Blush Floral Aqiqah",description:"Blush pink & cream, bunga satin, kupu-kupu, lentera dan bingkai bayi 3D dengan animasi lembut",swatch:["#fbf5ef","#c497a6"]},
   {key:"little-moon-aqiqah",label:"Little Moon Aqiqah",description:"3D lembut sage & cream, bulan sabit, lentera, bingkai bayi dan animasi elegan",swatch:["#f8f4e9","#5e715b"]},
   {key:"akikah-nur",label:"Akikah Nur",description:"Biru langit lembut, krem & emas madu, medali foto bayi, kartu doa",swatch:["#f7fafc","#5b8bb0"]},
   {key:"akikah-zaitun",label:"Akikah Zaitun",description:"Sage & krem lime, medali foto bulat, kartu acara arch, galeri grid olive",swatch:["#f7ffdc","#6c7e2f"]},

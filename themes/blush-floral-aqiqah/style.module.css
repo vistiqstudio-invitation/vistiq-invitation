@@ -1,0 +1,46 @@
+.root.root {
+  --sage: #955f70;
+  --ink: #614551;
+  --gold: #c2a47b;
+  background: radial-gradient(ellipse at 10% 15%, #f1dbe177, transparent 42%), #fbf5ef;
+}
+.root.root::before { opacity: .065; background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23955f70'%3E%3Cpath d='m20 16 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z'/%3E%3Ccircle cx='60' cy='56' r='2'/%3E%3C/g%3E%3C/svg%3E"); }
+.root.root .cover { background: radial-gradient(ellipse at 50% 22%, #fffaf2, #fbf5ef 52%, #efdce4 100%); }
+.root.root .welcome { background: linear-gradient(#f6e9e8, #fbf5ef00); }
+.root.root .profile { background: linear-gradient(#fbf5ef00, #f3e0e899, #fbf5ef00); }
+.root.root .gallerySection { background: linear-gradient(#fbf5ef00, #f3dfe699, #fbf5ef00); }
+.root.root .prayer { border-color: #ddbdc5; background: linear-gradient(#f2e0e7, #fbf3ed); border-radius: 150px 150px 38px 38px; }
+.root.root .footer { background: linear-gradient(#fbf5ef, #efdde4); }
+.root.root button, .root.root a { --sage: #955f70; }
+.root.root button:hover, .root.root a:hover { background-color: #7f4d5d; }
+.root.root [data-art="12_bottom_decor"] { max-width: 100%; }
+.root.root .coverBottom { width: 215px; margin-top: 0; }
+.coverButterfly { position: absolute; top: 24%; left: -1%; width: 75px; }
+.galleryButterfly { position: absolute; width: 85px; left: 1%; top: -12px; }
+.butterfly { animation: butterflyFloat 8.6s ease-in-out infinite alternate; }
+.galleryButterfly img { animation-delay: -3s; animation-duration: 10.2s; }
+.root.root [data-art="04_lantern"] img { animation-name: lanternGlow; }
+.root.root [data-art="05_flower_cluster"] img { animation-name: floralSway; }
+.root.root .portrait { aspect-ratio: 1086 / 1448; width: min(310px, 100%); }
+.portrait > img, .portrait > div:not([data-art]) { left: 21%; top: 23%; width: 58%; height: 58%; border-radius: 48% 48% 12% 12%; }
+.root.root .event [data-art="06_islamic_arch"] { width: 190px; margin-bottom: -23px; }
+.root.root :is(input, select, textarea) { background: #fffbf8; border-color: #d5b7c0; color: #614551; }
+.root.root :is(input, select, textarea, button, a):focus-visible { outline-color: #955f70; }
+.root.root [role="status"] { color: #614551; }
+/* Scope the existing shared cards without depending on generated CSS names. */
+.root.root form, .root.root :global(#event) > div:not(:first-child), .root.root :global(#gift) > div:not([data-art]):not(:first-of-type), .root.root article { border-color: #dcc3c9; }
+.root.root :global(#event) iframe { border-color: #dcc3c9; }
+.root.root :global(#event) strong { color: #7e4e60; }
+.root.root :global(#event) strong + span { color: #7e4e60; }
+.root.root :global(#event) div:has(> strong) { background: #f2dfe7; border-color: #dcc0c9; }
+.root.root :global(#gallery) button { background: #fffaf5; border-color: #d8b9c3; border-radius: 100px 100px 24px 24px; }
+.root.root :global(#gallery) > div:has(> button) { scrollbar-color: #c39da9 transparent; }
+@keyframes butterflyFloat {
+  0% { transform: translate(0, 0) rotate(-4deg) scale(.98); }
+  50% { transform: translate(7px, -8px) rotate(2deg) scale(1.01); }
+  100% { transform: translate(2px, -4px) rotate(-1deg) scale(.99); }
+}
+@keyframes lanternGlow { from { transform: rotate(-2deg); filter: brightness(1); } to { transform: rotate(2deg); filter: brightness(1.035); } }
+@keyframes floralSway { from { transform: rotate(-1.5deg) scale(.99); } to { transform: rotate(1.5deg) scale(1.01); } }
+@media (max-width: 350px) { .coverButterfly { width: 58px; top: 22%; } }
+@media (prefers-reduced-motion: reduce) { .butterfly { animation: none !important; } }
