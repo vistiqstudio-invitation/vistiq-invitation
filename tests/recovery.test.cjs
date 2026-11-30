@@ -6,6 +6,50 @@ const path = require('node:path');
 const ts = require('typescript');
 const vm = require('node:vm');
 
+test('music catalog has playable assets for all four invitation categories', () => {
+  const { MUSIC_LIBRARY, MUSIC_CATEGORIES, musicCategoryForInvitation } = load('lib/musicLibrary.ts');
+  const expected = { wedding: 23, khitan: 5, aqiqah: 15, birthday: 8 };
+  assert.equal(new Set(MUSIC_LIBRARY.map(track => track.url)).size, 51);
+  assert.equal(new Set(MUSIC_LIBRARY.map(track => track.id)).size, 51);
+  for (const category of MUSIC_CATEGORIES) {
+    assert.equal(musicCategoryForInvitation(category.value), category.value);
+    assert.equal(MUSIC_LIBRARY.filter(track => track.category === category.value).length, expected[category.value]);
+  }
+  for (const track of MUSIC_LIBRARY) {
+    assert.match(track.url, /^\/music-library\/collection-20261130\/[a-z]+\/[a-z0-9-]+\.mp3$/);
+    assert.ok(fs.statSync(path.join(process.cwd(), 'public', track.url)).size > 1000);
+  }
+  assert.equal(musicCategoryForInvitation('custom'), 'wedding');
+});
+
+test('music picker starts with the invitation category and allows changing categories', () => {
+  const element = (type, props) => ({ type, props });
+  const states = [];
+  let cursor = 0;
+  let selected = '';
+  const Picker = load('components/music/MusicLibrarySelect.tsx', {
+    react: { useState(initial) {
+      const index = cursor++;
+      if (!(index in states)) states[index] = typeof initial === 'function' ? initial() : initial;
+      return [states[index], value => { states[index] = value; }];
+    } },
+    'react/jsx-runtime': { jsx: element, jsxs: element },
+  }).default;
+  const render = () => { cursor = 0; return Picker({ category: 'birthday', onSelect: url => { selected = url; } }); };
+  let tree = render();
+  let categorySelect = tree.props.children[0].props.children[1];
+  let trackSelect = tree.props.children[1];
+  assert.equal(categorySelect.props.value, 'birthday');
+  assert.equal(trackSelect.props.children[1].length, 8);
+  trackSelect.props.onChange({ target: { value: trackSelect.props.children[1][0].props.value } });
+  assert.match(selected, /\/birthday\//);
+  categorySelect.props.onChange({ target: { value: 'khitan' } });
+  tree = render();
+  trackSelect = tree.props.children[1];
+  assert.equal(trackSelect.props.children[1].length, 5);
+  assert.ok(trackSelect.props.children[1].every(option => option.props.value.includes('/khitan/')));
+});
+
 test('aqiqah preserves client content, closing text, media and gifts for Little Moon', async () => {
   const raw = {
     id: 742, slug: 'aqiqah-client-fixture', category: 'aqiqah', theme: 'little-moon-aqiqah', is_active: true, client_id: null,

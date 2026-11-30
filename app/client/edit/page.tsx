@@ -7,7 +7,7 @@ import { themeList, aqiqahThemeList, khitanThemeList, birthdayThemeList } from "
 import { invitationCopy } from "@/lib/invitationCopy";
 import SmartCoverEditor from "@/components/SmartCoverEditor";
 import ThemePreviewPanel from "@/components/ThemePreviewPanel";
-import { MUSIC_LIBRARY } from "@/lib/musicLibrary";
+import MusicLibrarySelect from "@/components/music/MusicLibrarySelect";
 import styles from "@/styles/dashboard.module.css";
 import { uploadMediaToR2 } from "@/lib/uploadMedia";
 
@@ -1186,6 +1186,7 @@ export default function ClientEditPage() {
         <h2 className={styles.editSectionTitle}>Musik Latar (MP3)</h2>
 
         <MusicUploadBox
+          category={form.category}
           value={form.music_url}
           onUpload={(file) => uploadSingleFile(file, "music_url")}
           onSelectLibrary={(url) => set("music_url", url)}
@@ -1427,10 +1428,12 @@ function UploadBox({
 }
 
 function MusicUploadBox({
+  category,
   value,
   onUpload,
   onSelectLibrary,
 }: {
+  category: string;
   value: string;
   onUpload: (file: File) => void;
   onSelectLibrary: (url: string) => void;
@@ -1469,21 +1472,7 @@ function MusicUploadBox({
         atau
       </p>
 
-      <select
-        defaultValue=""
-        onChange={(e) => {
-          if (e.target.value) onSelectLibrary(e.target.value);
-          e.target.value = "";
-        }}
-        className={styles.input}
-      >
-        <option value="">Pilih dari Pustaka Musik (aman hak cipta)...</option>
-        {MUSIC_LIBRARY.map((track) => (
-          <option key={track.id} value={track.url}>
-            {track.title} - {track.mood}
-          </option>
-        ))}
-      </select>
+      <MusicLibrarySelect key={category} category={category} onSelect={onSelectLibrary} className={styles.input} />
     </div>
   );
 }

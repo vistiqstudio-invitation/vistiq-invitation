@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import DashboardSidebar from "@/components/admin/DashboardSidebar";
-import { MUSIC_LIBRARY } from "@/lib/musicLibrary";
+import { MUSIC_LIBRARY, MUSIC_CATEGORIES, musicCategoryForInvitation, type MusicCategory } from "@/lib/musicLibrary";
 import styles from "@/styles/dashboard.module.css";
 
 const NAV_ITEMS = [
@@ -22,7 +22,7 @@ const NAV_ITEMS = [
 type Invitation = {
   id: number;
   slug: string;
-  category?: "wedding" | "aqiqah" | "khitan";
+  category?: "wedding" | "aqiqah" | "khitan" | "birthday" | "custom";
   groom_name?: string;
   bride_name?: string;
   baby_name?: string;
@@ -30,7 +30,7 @@ type Invitation = {
 
 function invitationLabel(item: Invitation) {
   const name =
-    item.category === "aqiqah" || item.category === "khitan"
+    item.category === "aqiqah" || item.category === "khitan" || item.category === "birthday"
       ? item.baby_name || "-"
       : `${item.groom_name || "-"} & ${item.bride_name || "-"}`;
   return `${name} (/${item.slug})`;
@@ -43,6 +43,8 @@ export default function AdminMusikPage() {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedInvitationId, setSelectedInvitationId] = useState("");
+  const [musicCategory, setMusicCategory] = useState<MusicCategory>("wedding");
+  const filteredTracks = MUSIC_LIBRARY.filter((track) => track.category === musicCategory);
   const [applyingId, setApplyingId] = useState<string | null>(null);
 
   const fetchInvitations = async () => {
@@ -129,7 +131,7 @@ export default function AdminMusikPage() {
             <p className={styles.label}>OWNER MENU</p>
             <h1 className={styles.title}>Perpustakaan Musik</h1>
             <p className={styles.subtitle}>
-              Musik latar berlisensi (aman hak cipta) - dengarkan, unduh, atau langsung terapkan ke undangan.
+              Pilih musik berdasarkan kategori acara, dengarkan, unduh, atau langsung terapkan ke undangan.
             </p>
           </div>
 
@@ -149,7 +151,11 @@ export default function AdminMusikPage() {
           ) : (
             <select
               value={selectedInvitationId}
-              onChange={(e) => setSelectedInvitationId(e.target.value)}
+              onChange={(e) => {
+                    setSelectedInvitationId(e.target.value);
+                    const invitation = invitations.find((item) => String(item.id) === e.target.value);
+                    if (invitation) setMusicCategory(musicCategoryForInvitation(invitation.category));
+                  }}
               className={styles.input}
             >
               <option value="">-- Pilih Undangan --</option>
@@ -163,17 +169,23 @@ export default function AdminMusikPage() {
         </section>
 
         <section className={styles.tableWrap}>
-          <h2 className={styles.sectionTitle}>Daftar Musik ({MUSIC_LIBRARY.length})</h2>
+          <h2 className={styles.sectionTitle}>Daftar Musik ({filteredTracks.length})</h2>
+              <label style={{ display: "block", marginBottom: 16 }}>
+                Kategori musik
+                <select aria-label="Kategori musik" value={musicCategory} onChange={(event) => setMusicCategory(event.target.value as MusicCategory)} className={styles.input} style={{ marginTop: 8 }}>
+                  {MUSIC_CATEGORIES.map((category) => <option key={category.value} value={category.value}>{category.label} ({MUSIC_LIBRARY.filter((track) => track.category === category.value).length})</option>)}
+                </select>
+              </label>
 
           <div className={styles.table}>
-            {MUSIC_LIBRARY.map((track) => (
+            {filteredTracks.map((track) => (
               <div key={track.id} className={styles.resellerRow}>
                 <div className={styles.resellerName}>
                   <strong>{track.title}</strong>
                   <p>{track.mood}</p>
                 </div>
 
-                <audio controls src={track.url} style={{ height: 32, flex: "0 0 260px" }} />
+                <audio controls preload="none" src={track.url} style={{ height: 32, flex: "0 0 260px" }} />
 
                 <a href={track.url} download className={styles.button} style={{ fontSize: 12, padding: "8px 14px" }}>
                   Unduh
