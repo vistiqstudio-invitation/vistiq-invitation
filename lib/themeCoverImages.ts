@@ -51,6 +51,7 @@ export const WEDDING_COVER_BY_THEME: Record<string, string> = {
 };
 
 export const THEME_CARD_PREVIEW_BY_THEME: Record<string, string> = {
+  "little-moon-aqiqah": "/theme-previews/akikah/little-moon-aqiqah-card.webp",
   "adat-melayu": "/theme-previews/wedding/adat-melayu-card.webp",
   "lavender-garden-motion": "/theme-previews/wedding/lavender-garden-motion-card.jpg",
   "luxury-gold": "/theme-previews/wedding/luxury-gold-card.jpg",
@@ -131,6 +132,7 @@ export function getThemeCoverImage(themeKey: string, demoPath: string): string |
 }
 
 export function getThemeCardPreviewImage(themeKey: string, demoPath: string): string | null {
+  if (demoPath === "/demo-akikah") return THEME_CARD_PREVIEW_BY_THEME[themeKey] ?? null;
   if (demoPath === "/demo-ulang-tahun" && (themeKey === "teddy-bear-party" || themeKey === "little-safari-party" || themeKey === "little-astronaut-party" || themeKey === "pink-butterfly-bow-party" || themeKey === "rainbow-melon-party" || themeKey === "dino-adventure-party")) {
     return BIRTHDAY_COVER_BY_THEME[themeKey];
   }
