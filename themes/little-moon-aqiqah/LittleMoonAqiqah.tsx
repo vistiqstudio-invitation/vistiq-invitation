@@ -35,7 +35,7 @@ function Heading({ children, ribbon = false }: { children: string; ribbon?: bool
       {curved ? <>
         <span className={blushStyles.accessibleHeading}>{children}</span>
         <svg className={blushStyles.curvedText} viewBox="0 0 360 132" aria-hidden="true" focusable="false">
-          <defs><path id={curveId} d="M 54 89 Q 180 51 306 89" /></defs>
+          <defs><path id={curveId} d="M 54 83 Q 180 45 306 83" /></defs>
           <text><textPath href={`#${curveId}`} startOffset="50%" textAnchor="middle">{children}</textPath></text>
         </svg>
       </> : children}
