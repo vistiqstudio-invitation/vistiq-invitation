@@ -26,6 +26,21 @@
   display: none;
 }
 
+/* Keep the aqiqah desktop surround in the same soft palette as its panel. */
+.root[data-wedding-theme="little-moon-aqiqah"] { background: #e2e7d8; }
+.root[data-wedding-theme="little-moon-aqiqah"] .desktopBackdrop { background: #f3f1e5; }
+.root[data-wedding-theme="little-moon-aqiqah"] .desktopBackdrop > img { inset: 6% 15% auto; width: 70%; height: 48%; object-fit: contain; opacity: .9; animation: moonBackdropFloat 7.5s ease-in-out infinite; }
+.root[data-wedding-theme="little-moon-aqiqah"] .desktopBackdropShade { background: linear-gradient(0deg, #e2e7d8 3%, #e2e7d800 85%); }
+.root[data-wedding-theme="little-moon-aqiqah"] .desktopBackdropCopy { color: #394735; text-shadow: none; }
+.root[data-wedding-theme="little-moon-aqiqah"] .desktopBackdropCopy > * { animation: moonBackdropReveal 1s ease-out .2s backwards; }
+.root[data-wedding-theme="little-moon-aqiqah"] .desktopBackdropCopy > h1 { animation-delay: .35s; }
+.root[data-wedding-theme="little-moon-aqiqah"] .desktopBackdropCopy > span { animation-delay: .5s; }
+@keyframes moonBackdropReveal { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0; } }
+@keyframes moonBackdropFloat { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .root[data-wedding-theme="little-moon-aqiqah"] :is(.desktopBackdropCopy > *, .desktopBackdrop > img) { animation: none; }
+}
+
 @media (min-width: 768px) {
   .root
     :global([class*="coverHeader"]:not([class*="coverHeaderCard"])) {

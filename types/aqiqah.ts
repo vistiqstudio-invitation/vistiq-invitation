@@ -17,6 +17,7 @@ export type AqiqahInvitationData = {
   mapsEmbedUrl: string | null;
 
   opening: OpeningText;
+  closingGreeting?: string | null;
 
   baby: {
     name: string;

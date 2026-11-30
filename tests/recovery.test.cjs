@@ -6,6 +6,42 @@ const path = require('node:path');
 const ts = require('typescript');
 const vm = require('node:vm');
 
+test('aqiqah preserves client content, closing text, media and gifts for Little Moon', async () => {
+  const raw = {
+    id: 742, slug: 'aqiqah-client-fixture', category: 'aqiqah', theme: 'little-moon-aqiqah', is_active: true, client_id: null,
+    baby_name: 'Aisyah Klien', baby_gender: 'P', father_name: 'Ayah Klien', mother_name: 'Ibu Klien',
+    birth_date: '2026-12-01', birth_place: 'Pekanbaru', cover_image: '/client-baby.jpg',
+    aqiqah_date: '2026-12-08', aqiqah_time: '09.30 WIB', aqiqah_location: 'Alamat klien',
+    opening_title: 'Pembuka klien', opening_quote: 'Doa klien', closing_greeting: 'Penutup klien',
+    gallery_photos: ['/client-gallery.jpg'], maps_url: 'https://maps.google.com/?q=Pekanbaru', music_url: '/client.mp3',
+    gift_bank_name: 'BCA', gift_account_number: '999888777', gift_account_name: 'Ayah Klien',
+  };
+  const db = {
+    from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: raw, error: null }) }) }) }),
+    rpc: () => ({ maybeSingle: async () => ({ data: null }) }),
+  };
+  const { getInvitationBySlug } = load('lib/invitation.ts', {
+    '@/lib/supabase/server': { createClient: async () => db },
+    '@/data/public-invitations-fallback.json': [],
+  });
+  const invitation = await getInvitationBySlug(raw.slug);
+  assert.equal(invitation.baby.name, raw.baby_name);
+  assert.equal(invitation.baby.gender, 'P');
+  assert.equal(invitation.baby.photo, raw.cover_image);
+  assert.equal(invitation.parents.father, raw.father_name);
+  assert.equal(invitation.parents.mother, raw.mother_name);
+  assert.equal(invitation.opening.title, raw.opening_title);
+  assert.equal(invitation.opening.quote, raw.opening_quote);
+  assert.equal(invitation.closingGreeting, raw.closing_greeting);
+  assert.equal(invitation.event.location, raw.aqiqah_location);
+  assert.match(invitation.event.rawDate, /2026-12-08T09:30/);
+  assert.equal(invitation.gallery[0], raw.gallery_photos[0]);
+  assert.equal(invitation.gifts[0].accountNumber, raw.gift_account_number);
+  assert.equal(invitation.musicUrl, raw.music_url);
+  assert.equal(invitation.mapsUrl, raw.maps_url);
+  assert.doesNotMatch(JSON.stringify(invitation), /Muhammad Azzam|Rizky Pratama|Nabila Putri/);
+});
+
 function load(file, stubs = {}, globals = {}) {
   const filename = path.resolve(__dirname, '..', file);
   const compiled = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {

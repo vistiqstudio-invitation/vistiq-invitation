@@ -100,6 +100,7 @@ export const KHITAN_COVER_BY_THEME: Record<string, string> = Object.fromEntries(
 );
 
 export const AQIQAH_COVER_BY_THEME: Record<string, string> = {
+  "little-moon-aqiqah": "/theme-previews/akikah/little-moon-aqiqah.jpg",
   "akikah-nur": "/photos/akikah-nur-demo.webp",
   "akikah-zaitun": "/photos/akikah-zaitun-cover.jpg",
   "akikah-ceria": "/photos/akikah-ceria-demo.webp",

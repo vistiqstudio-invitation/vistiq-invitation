@@ -38,6 +38,16 @@
   border-color: #ac8a50;
 }
 
+:global(body:has([data-wedding-theme="little-moon-aqiqah"])) .scroll {
+  background: #5e715b;
+  border-color: #b69b69;
+}
+:global(body:has([data-wedding-theme="little-moon-aqiqah"])) .music {
+  background: #f8f4e9;
+  color: #5e715b;
+  border-color: #b69b69;
+}
+
 :global(body:has(nav[aria-label="Navigasi undangan"], [data-wedding-theme^="luxury-art-"], [data-wedding-theme="jawa-sasmaya"])) .controls {
   bottom: max(76px, calc(env(safe-area-inset-bottom) + 64px));
 }

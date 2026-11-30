@@ -6,6 +6,7 @@ const DEMO_MUSIC_URL = "/music-library/acoustic-garden.mp3";
 export const COVER_BY_THEME = AQIQAH_COVER_BY_THEME;
 
 const BABY_PHOTO_BY_THEME: Record<string, string> = {
+  "little-moon-aqiqah": "/photos/akikah-zaitun-baby.jpg",
   "akikah-nur": "/photos/akikah-nur-demo.webp",
   "akikah-zaitun": "/photos/akikah-zaitun-baby.jpg",
   "akikah-ceria": "/photos/akikah-ceria-demo.webp",
@@ -16,6 +17,7 @@ const BABY_PHOTO_BY_THEME: Record<string, string> = {
 };
 
 const GALLERY_BY_THEME: Record<string, string[]> = {
+  "little-moon-aqiqah": Array.from({length: 6}, (_, i) => `/photos/akikah-zaitun-gallery-${i + 1}.jpg`),
   "akikah-nur": ["/photos/akikah-nur-demo.webp"],
   "akikah-zaitun": [
     "/photos/akikah-zaitun-gallery-1.jpg",
@@ -62,10 +64,10 @@ export function getDemoAqiqahInvitation(theme: string): AqiqahInvitationData {
     opening: { greeting: null, title: null, description: null, quote: null, quoteSource: null },
 
     baby: {
-      name: "Muhammad Rayyan Athallah",
+      name: theme === "little-moon-aqiqah" ? "Muhammad Azzam" : "Muhammad Rayyan Athallah",
       gender: "L",
       photo: BABY_PHOTO_BY_THEME[theme] || null,
-      birthDate: "Senin, 12 Mei 2026",
+      birthDate: theme === "little-moon-aqiqah" ? "Minggu, 13 Desember 2026" : "Senin, 12 Mei 2026",
       birthPlace: "Jakarta",
     },
 
@@ -75,8 +77,8 @@ export function getDemoAqiqahInvitation(theme: string): AqiqahInvitationData {
     },
 
     event: {
-      date: "Minggu, 20 September 2026",
-      rawDate: "2026-09-20T10:00:00",
+      date: theme === "little-moon-aqiqah" ? "Minggu, 20 Desember 2026" : "Minggu, 20 September 2026",
+      rawDate: theme === "little-moon-aqiqah" ? "2026-12-20T10:00:00+07:00" : "2026-09-20T10:00:00",
       time: "10.00 WIB",
       location: "Kediaman Keluarga, Jl. Melati No. 12, Jakarta",
     },

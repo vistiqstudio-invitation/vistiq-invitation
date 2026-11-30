@@ -317,6 +317,7 @@ function normalizeAqiqahInvitation(raw: Record<string, any>): AqiqahInvitationDa
     mapsEmbedUrl: firstNonEmpty(raw.maps_embed, raw.map_embed),
 
     opening: resolveOpening(raw),
+    closingGreeting: firstNonEmpty(raw.closing_greeting),
 
     baby: {
       name: raw.baby_name || "",
