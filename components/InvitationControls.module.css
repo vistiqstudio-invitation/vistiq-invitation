@@ -58,3 +58,6 @@
 
 :global(body:has([data-wedding-theme="blush-floral-aqiqah"])) .scroll { background: #955f70; border-color: #c2a47b; }
 :global(body:has([data-wedding-theme="blush-floral-aqiqah"])) .music { background: #fbf5ef; color: #955f70; border-color: #c2a47b; }
+
+:global(body:has([data-wedding-theme="royal-emerald-aqiqah"])) .scroll { background: #205c47; border-color: #bca777; }
+:global(body:has([data-wedding-theme="royal-emerald-aqiqah"])) .music { background: #faf6eb; color: #205c47; border-color: #bca777; }

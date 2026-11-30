@@ -10,23 +10,43 @@ import { invitationCopy } from "@/lib/invitationCopy";
 import type { AqiqahInvitationData } from "@/types/aqiqah";
 import s from "./style.module.css";
 import blushStyles from "../blush-floral-aqiqah/style.module.css";
+import royalStyles from "../royal-emerald-aqiqah/style.module.css";
 
-const ArtThemeContext = createContext(false);
+type Appearance = "moon" | "blush" | "royal";
+const ArtThemeContext = createContext<Appearance>("moon");
 const BLUSH_ART: Record<string, string> = {
   "02_star_cluster": "07_star_cluster",
   "05_mosque_silhouette": "12_bottom_decor",
   "07_flower_leaves": "05_flower_cluster",
   "10_footer_ornament": "10_footer_floral",
 };
+const ROYAL_ART: Record<string, string> = {
+  "01_crescent_moon": "01_crescent_moon_emerald",
+  "02_star_cluster": "07_geometric_cloud_ornament",
+  "03_cloud": "03_cloud_ivory",
+  "04_lantern": "02_lantern_emerald",
+  "05_mosque_silhouette": "04_mosque_emerald",
+  "06_islamic_arch": "05_islamic_arch_royal",
+  "07_flower_leaves": "06_lamb_white",
+  "08_gift_boxes": "08_royal_mosque_ornament",
+  "09_photo_frame": "09_photo_frame_royal",
+  "10_footer_ornament": "10_footer_royal",
+  "11_ribbon_banner": "11_ribbon_banner_emerald",
+  "12_bottom_decor": "08_royal_mosque_ornament",
+};
+const ROYAL_MOTION: Record<string, string> = { moon: "float-soft", lantern: "sway-soft", cloud: "drift-cloud", stars: "float-slow", mosque: "parallax-soft", arch: "scale-in", frame: "float-slow", footerFloat: "parallax-soft", bottomFloat: "parallax-soft", ribbonFloat: "float-slow", gifts: "parallax-soft" };
 function Art({ file, motion, className = "", eager = false }: { file: string; motion: string; className?: string; eager?: boolean }) {
-  const blush = useContext(ArtThemeContext);
-  const resolved = blush ? BLUSH_ART[file] || file : file;
-  const folder = blush ? "blush-floral-aqiqah" : "little-moon-aqiqah";
-  return <div className={`${s.art} ${className}`} data-art={resolved} aria-hidden="true"><img src={`/themes/${folder}/${resolved}.webp`} alt="" className={s[motion] || blushStyles[motion]} loading={eager ? "eager" : "lazy"} decoding="async" /></div>;
+  const appearance = useContext(ArtThemeContext);
+  const royal = appearance === "royal";
+  const map = royal ? ROYAL_ART : appearance === "blush" ? BLUSH_ART : {};
+  const resolved = map[file] || file;
+  const folder = royal ? "royal-emerald-aqiqah" : appearance === "blush" ? "blush-floral-aqiqah" : "little-moon-aqiqah";
+  const parallax = royal && ["04_mosque_emerald", "08_royal_mosque_ornament", "10_footer_royal"].includes(resolved);
+  return <div className={`${s.art} ${className}`} data-art={resolved} data-parallax={parallax || undefined} aria-hidden="true"><img src={`/themes/${folder}/${resolved}.webp`} alt="" className={royal ? royalStyles[ROYAL_MOTION[motion] || motion] : s[motion] || blushStyles[motion]} loading={eager ? "eager" : "lazy"} decoding="async" /></div>;
 }
 
 function Heading({ children, ribbon = false }: { children: string; ribbon?: boolean }) {
-  const blush = useContext(ArtThemeContext);
+  const blush = useContext(ArtThemeContext) === "blush";
   const curveId = useId();
   const curved = ribbon && blush;
   return <div className={ribbon ? s.ribbon : s.heading}>
@@ -45,7 +65,7 @@ function Heading({ children, ribbon = false }: { children: string; ribbon?: bool
 
 // One observer serves the complete theme. Content stays visible if observers
 // are unavailable; reduced-motion users never depend on a reveal to read it.
-function useMoonMotion(opened: boolean) {
+function useMoonMotion(opened: boolean, royal: boolean) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = root.current;
@@ -68,12 +88,17 @@ function useMoonMotion(opened: boolean) {
         el.style.setProperty("--enter-delay", `${(i % 4) * 85}ms`);
         observer?.observe(el);
       });
+      if (royal && !opened) {
+        const cover = node.querySelector("section");
+        const delays: [string, number][] = [["[data-art]", 0], ["p", 150], ["h1", 450], ["p[class*=parentNames]", 600], ["div[class*=guest] p", 750], ["div[class*=guest] h2", 850], ["button", 1000]];
+        delays.forEach(([selector, delay]) => cover?.querySelectorAll<HTMLElement>(selector).forEach(el => el.style.setProperty("--enter-delay", `${delay}ms`)));
+      }
       node.querySelectorAll("[data-scene]").forEach(el => observer?.observe(el));
     };
     setup();
     preference.addEventListener("change", setup);
     return () => { observer?.disconnect(); preference.removeEventListener("change", setup); };
-  }, [opened]);
+  }, [opened, royal]);
   return root;
 }
 
@@ -148,11 +173,32 @@ function Music({ url }: { url: string | null }) {
   return <><audio ref={audioRef} src={url} loop preload="none" /><button className={s.musicButton} onClick={() => void toggle().catch(() => {})} aria-label={isPlaying ? "Jeda musik" : "Putar musik"}>♪</button></>;
 }
 
-export default function LittleMoonAqiqah({ invitation: i, appearance = "moon" }: { invitation: AqiqahInvitationData; appearance?: "moon" | "blush" }) {
+export default function LittleMoonAqiqah({ invitation: i, appearance = "moon" }: { invitation: AqiqahInvitationData; appearance?: Appearance }) {
   const blush = appearance === "blush";
+  const royal = appearance === "royal";
+  const variant = royal ? royalStyles : blush ? blushStyles : {};
   const { opened, setOpened } = useInvitation();
   const guest = useSearchParams().get("to")?.trim() || "";
-  const root = useMoonMotion(opened);
+  const root = useMoonMotion(opened, royal);
+  useEffect(() => {
+    if (!royal) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame: number | null = null;
+    const update = () => {
+      frame = null;
+      if (reduced.matches) return;
+      const elements = Array.from(root.current?.querySelectorAll<HTMLElement>("[data-parallax]") || []);
+      const offsets = elements.map(el => {
+        const bounds = el.getBoundingClientRect();
+        return Math.max(-7, Math.min(7, (window.innerHeight / 2 - bounds.top - bounds.height / 2) * .018));
+      });
+      elements.forEach((el, index) => el.style.setProperty("--royal-y", `${offsets[index].toFixed(2)}px`));
+    };
+    const schedule = () => { if (frame === null) frame = window.requestAnimationFrame(update); };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => { window.removeEventListener("scroll", schedule); if (frame !== null) window.cancelAnimationFrame(frame); };
+  }, [royal, opened, root]);
   const [selectedPhoto, setSelectedPhoto] = useState<number | null>(null);
   const touchStart = useRef<number | null>(null);
   const photoButton = useRef<HTMLButtonElement | null>(null);
@@ -177,12 +223,15 @@ export default function LittleMoonAqiqah({ invitation: i, appearance = "moon" }:
     return () => { document.body.style.overflow = previous; };
   }, [selectedPhoto]);
 
-  return <ArtThemeContext.Provider value={blush}><div ref={root} className={`${s.root} ${blush ? blushStyles.root : ""}`}>
-    {!opened ? <section className={`${s.cover} ${blush ? blushStyles.cover : ""}`} data-scene data-visible="true">
+  return <ArtThemeContext.Provider value={appearance}><div ref={root} className={`${s.root} ${variant.root || ""}`}>
+    {!opened ? <section className={`${s.cover} ${variant.cover || ""}`} data-scene data-visible="true">
       <Art file="04_lantern" motion="lantern" className={s.coverLantern} eager />
       <Art file="02_star_cluster" motion="stars" className={s.coverStars} eager />
       <p className={s.eyebrow}>Sebuah anugerah, sejuta rasa syukur</p>
-      <Art file="01_crescent_moon" motion="moon" className={s.coverMoon} eager />
+      {royal ? <div className={royalStyles.coverSky}>
+        <Art file="06_islamic_arch" motion="arch" className={royalStyles.coverArch} eager />
+        <Art file="01_crescent_moon" motion="moon" className={royalStyles.coverMoon} eager />
+      </div> : <Art file="01_crescent_moon" motion="moon" className={s.coverMoon} eager />}
       <Art file="03_cloud" motion="cloud" className={s.coverCloud} eager />
       {blush && <Art file="02_butterfly" motion="butterfly" className={blushStyles.coverButterfly} eager />}
       <p className={s.eyebrow}>Tasyakuran Aqiqah</p>
@@ -191,10 +240,11 @@ export default function LittleMoonAqiqah({ invitation: i, appearance = "moon" }:
       <div className={s.guest}><p>Kepada Yth.<br />Bapak/Ibu/Saudara/i</p>{guest && <h2>{guest}</h2>}</div>
       <button className={s.button} onClick={() => { setOpened(true); window.scrollTo(0, 0); }}>Buka Undangan <span aria-hidden="true">↗</span></button>
       <Art file="05_mosque_silhouette" motion={blush ? "bottomFloat" : "mosque"} className={`${s.coverMosque} ${blush ? blushStyles.coverBottom : ""}`} eager />
+      {royal && <Art file="06_lamb_white" motion="lamb" className={royalStyles.coverLamb} eager />}
     </section> : <>
-      <section className={`${s.scene} ${s.welcome} ${blush ? blushStyles.welcome : ""}`} id="home" data-opening-hero data-scene>
+      <section className={`${s.scene} ${s.welcome} ${variant.welcome || ""}`} id="home" data-opening-hero data-scene>
         <Art file="02_star_cluster" motion="stars" className={s.cornerStars} />
-        <Art file="01_crescent_moon" motion="moon" className={s.introMoon} />
+        <Art file={royal ? "07_geometric_cloud_ornament" : "01_crescent_moon"} motion={royal ? "ornament" : "moon"} className={s.introMoon} />
         <p className={s.arabic} lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
         <h2>{i.opening.greeting || "Assalamu’alaikum Warahmatullahi Wabarakatuh"}</h2>
         <p>{i.opening.title || invitationCopy.aqiqah.openingTitle}</p>
@@ -202,20 +252,20 @@ export default function LittleMoonAqiqah({ invitation: i, appearance = "moon" }:
         <Art file="10_footer_ornament" motion="footerFloat" className={s.dividerArt} />
       </section>
 
-      <section className={`${s.scene} ${s.profile} ${blush ? blushStyles.profile : ""}`} id="baby" data-scene>
+      <section className={`${s.scene} ${s.profile} ${variant.profile || ""}`} id="baby" data-scene>
         <p className={s.eyebrow}>Dengan penuh rasa syukur</p>
         <Heading>Permata Hati Kami</Heading>
-        <figure className={`${s.portrait} ${blush ? blushStyles.portrait : ""}`}>
+        <figure className={`${s.portrait} ${variant.portrait || ""}`}>
           {i.baby.photo ? <img className={s.babyPhoto} src={i.baby.photo} alt={i.baby.name} loading="lazy" /> : <div className={s.photoPlaceholder}><span>✦</span><p>Anugerah terindah</p></div>}
           <Art file="09_photo_frame" motion="frame" className={s.photoFrame} />
         </figure>
         <h2 className={s.babyName}>{i.baby.name}</h2>
         {parents && <><p>{childWord} tercinta dari</p><h3>{parents}</h3></>}
         {(i.baby.birthDate || i.baby.birthPlace) && <p className={s.birth}>Lahir {i.baby.birthPlace ? `di ${i.baby.birthPlace}${i.baby.birthDate ? ", " : ""}` : ""}{i.baby.birthDate}</p>}
-        <Art file="07_flower_leaves" motion="leaves" className={s.profileFlower} />
+        <Art file="07_flower_leaves" motion={royal ? "lamb" : "leaves"} className={s.profileFlower} />
       </section>
 
-      {i.event && <section className={`${s.scene} ${s.event} ${blush ? blushStyles.event : ""}`} id="event" data-scene>
+      {i.event && <section className={`${s.scene} ${s.event} ${variant.event || ""}`} id="event" data-scene>
         <Heading ribbon>Acara Aqiqah</Heading>
         <Art file="06_islamic_arch" motion="arch" className={s.eventArch} />
         <div className={`${s.card} ${s.eventCard}`}>
@@ -232,18 +282,20 @@ export default function LittleMoonAqiqah({ invitation: i, appearance = "moon" }:
         </div>}
       </section>}
 
-      {gallery.length > 0 && <section className={`${s.scene} ${s.gallerySection} ${blush ? blushStyles.gallerySection : ""}`} id="gallery" data-scene>
+      {gallery.length > 0 && <section className={`${s.scene} ${s.gallerySection} ${variant.gallerySection || ""}`} id="gallery" data-scene>
         <Art file="03_cloud" motion="cloud" className={s.galleryCloud} />
+        {royal && <Art file="04_lantern" motion="lantern" className={royalStyles.galleryLantern} />}
         <p className={s.eyebrow}>Cerita kecil, kenangan indah</p><Heading>Galeri Ananda</Heading>
         <p className={s.small}>Geser untuk melihat foto · Sentuh untuk memperbesar</p>
         <div className={s.gallery} aria-label="Galeri foto bayi">{gallery.map((photo, index) => <button className={s.galleryPhoto} key={`${photo}-${index}`} aria-label={`Perbesar foto ${index + 1}`} onClick={event => { photoButton.current = event.currentTarget; setSelectedPhoto(index); setGalleryStatus(""); }}><img src={photo} alt={`Kenangan ${i.baby.name}, foto ${index + 1}`} loading="lazy" /></button>)}</div>
         <Art file="02_star_cluster" motion="stars" className={s.galleryStars} />
         {blush && <Art file="02_butterfly" motion="butterfly" className={blushStyles.galleryButterfly} />}
+        {royal && <Art file="06_lamb_white" motion="lamb" className={royalStyles.galleryLamb} />}
       </section>}
 
       {i.videoUrl && <section className={s.scene} data-scene><Heading>Kenangan Bergerak</Heading>{/\.(mp4|webm)(?:[?#]|$)/i.test(i.videoUrl) ? <video className={s.video} src={i.videoUrl} controls preload="metadata" /> : <iframe className={s.video} title="Video ananda" src={i.videoUrl.replace(/https?:\/\/youtu\.be\/([^?]+)/, "https://www.youtube.com/embed/$1").replace(/https?:\/\/(?:www\.)?youtube\.com\/watch\?v=([^&]+).*/, "https://www.youtube.com/embed/$1")} allowFullScreen loading="lazy" />}</section>}
 
-      <section className={`${s.scene} ${s.prayer} ${blush ? blushStyles.prayer : ""}`} data-scene>
+      <section className={`${s.scene} ${s.prayer} ${variant.prayer || ""}`} data-scene>
         <Art file="04_lantern" motion="lantern" className={s.prayerLantern} />
         <p className={s.eyebrow}>Semoga berkah selalu menyertai</p><Heading>Doa untuk Ananda</Heading>
         <p>{i.opening.quote || `Ya Allah, jadikanlah ${i.baby.name} anak yang ${i.baby.gender === "P" ? "salehah" : "saleh"}, sehat, berbakti kepada kedua orang tua, dan senantiasa dalam lindungan serta kasih sayang-Mu.`}</p>
@@ -259,7 +311,7 @@ export default function LittleMoonAqiqah({ invitation: i, appearance = "moon" }:
         {i.gifts.map((account, index) => <div key={index} className={`${s.card} ${s.giftCard}`}><p className={s.eyebrow}>{account.owner}</p><h3>{account.bankName}</h3><p className={s.accountNumber}>{account.accountNumber}</p>{account.accountName && <p>a.n. {account.accountName}</p>}{account.accountNumber && <Copy value={account.accountNumber} />}</div>)}
       </section>}
 
-      <footer className={`${s.scene} ${s.footer} ${blush ? blushStyles.footer : ""}`} data-scene>
+      <footer className={`${s.scene} ${s.footer} ${variant.footer || ""}`} data-scene>
         <Art file="10_footer_ornament" motion="footerFloat" className={s.dividerArt} />
         <Heading>Terima Kasih</Heading><p>{i.closingGreeting || invitationCopy.aqiqah.closing}</p>
         <p>Wassalamu’alaikum Warahmatullahi Wabarakatuh</p><h2>{i.baby.name}</h2>{parents && <p>Keluarga {parents}</p>}

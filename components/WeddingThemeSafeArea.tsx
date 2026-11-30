@@ -75,6 +75,9 @@ function frameImage(invitation: InvitationFrameData | undefined, theme: string) 
   }
 
   const configured = invitation?.coverImage?.split("#", 1)[0];
+  if (theme === "royal-emerald-aqiqah" && invitation?.category === "aqiqah") {
+    return "/themes/royal-emerald-aqiqah/01_crescent_moon_emerald.webp";
+  }
   if (["little-moon-aqiqah", "blush-floral-aqiqah"].includes(theme) && invitation?.category === "aqiqah") {
     return `/themes/${theme}/01_crescent_moon.webp`;
   }

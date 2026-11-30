@@ -51,6 +51,7 @@ export const WEDDING_COVER_BY_THEME: Record<string, string> = {
 };
 
 export const THEME_CARD_PREVIEW_BY_THEME: Record<string, string> = {
+  "royal-emerald-aqiqah": "/theme-previews/akikah/royal-emerald-aqiqah-card.webp",
   "blush-floral-aqiqah": "/theme-previews/akikah/blush-floral-aqiqah-card.webp",
   "little-moon-aqiqah": "/theme-previews/akikah/little-moon-aqiqah-card.webp",
   "adat-melayu": "/theme-previews/wedding/adat-melayu-card.webp",
@@ -102,6 +103,7 @@ export const KHITAN_COVER_BY_THEME: Record<string, string> = Object.fromEntries(
 );
 
 export const AQIQAH_COVER_BY_THEME: Record<string, string> = {
+  "royal-emerald-aqiqah": "/theme-previews/akikah/royal-emerald-aqiqah.jpg",
   "blush-floral-aqiqah": "/theme-previews/akikah/blush-floral-aqiqah.jpg",
   "little-moon-aqiqah": "/theme-previews/akikah/little-moon-aqiqah.jpg",
   "akikah-nur": "/photos/akikah-nur-demo.webp",
