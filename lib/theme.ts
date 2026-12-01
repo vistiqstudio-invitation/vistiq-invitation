@@ -270,6 +270,7 @@ export const birthdayThemeRegistry: Record<string,(props:{invitation:BirthdayInv
   "little-safari-party": TeddyBirthday,
   "princess-fairytale":PrincessBirthday,"space-explorer":SpaceBirthday,"dinosaur-adventure":DinoBirthday,"superhero-city":SuperheroBirthday,
 };
+// Retired birthday themes remain in the renderer registry for existing invitations.
 export const birthdayThemeList: ThemeMeta[] = [
   {key:"rainbow-melon-party",label:"Rainbow Melon Party",description:"Pesta ulang tahun dengan maskot melon, pelangi, balon, dan nuansa musik yang ceria",swatch:["#fff5cb","#add780"],addedAt:"2026-11-15"},
   {key:"dino-adventure-party",label:"Dino Adventure Party",description:"Pesta ulang tahun dengan dinosaurus lucu, dekorasi hutan, dan nuansa sage hangat",swatch:["#fbf2df","#b9c99d"],addedAt:"2026-11-16"},
@@ -277,8 +278,4 @@ export const birthdayThemeList: ThemeMeta[] = [
   {key:"little-astronaut-party",label:"Little Astronaut Party",description:"Pesta ulang tahun dengan astronaut cilik, roket, dan planet dalam nuansa biru lembut dan emas",swatch:["#e5f1fe","#314e78"],addedAt:"2026-11-15"},
   {key:"little-safari-party",label:"Little Safari Party",description:"Petualangan ulang tahun dengan hewan safari, sage lembut, dan nuansa krem hangat",swatch:["#fbf5e8","#a9bc9c"],addedAt:"2026-11-15"},
   {key:"teddy-bear-party",label:"Teddy Bear Party",description:"Pesta ulang tahun dengan teddy bear, balon baby blue, dan sentuhan krem serta emas",swatch:["#fff9ef","#bfdeef"],addedAt:"2026-11-14"},
-  {key:"princess-fairytale",label:"Princess Fairytale",description:"Pink, ivory & emas dengan kastel, mahkota dan suasana pesta putri kerajaan",swatch:["#fff8fd","#d99abb"],addedAt:"2026-07-27"},
-  {key:"space-explorer",label:"Space Explorer",description:"Navy, oranye & cyan dengan roket, planet dan suasana misi luar angkasa",swatch:["#0b1633","#ff8c3d"],addedAt:"2026-07-27"},
-  {key:"dinosaur-adventure",label:"Dinosaur Adventure",description:"Hijau hutan, rust & amber dengan dinosaurus, pakis raksasa dan suasana ekspedisi purba",swatch:["#1f3d2e","#e8a33d"],addedAt:"2026-07-28"},
-  {key:"superhero-city",label:"Superhero City",description:"Biru, merah & emas bergaya komik dengan kota metropolitan dan suasana misi kepahlawanan",swatch:["#0a1230","#fbbf24"],addedAt:"2026-07-28"},
 ];
