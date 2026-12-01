@@ -1,3 +1,4 @@
+import { getDemoMusicUrl } from "@/lib/demoMusic";
 import type { BirthdayInvitationData } from "@/types/birthday";
 import { BIRTHDAY_COVER_BY_THEME } from "@/lib/themeCoverImages";
 
@@ -153,7 +154,7 @@ export function getDemoBirthdayInvitation(theme: string): BirthdayInvitationData
     category: "birthday",
     brand: null,
     coverImage: decemberParty ? CHILD_PHOTO_BY_THEME[theme] : teddy ? GALLERY_BY_THEME[theme][1] : COVER_BY_THEME[theme] || null,
-    musicUrl: "/demo-audio/selamat-ulang-tahun-untukmu.mp3",
+    musicUrl: getDemoMusicUrl("birthday", theme),
     videoUrl: null,
     mapsUrl: decemberParty ? "https://www.google.com/maps/search/?api=1&query=Jakarta" : teddy ? "https://www.google.com/maps/search/?api=1&query=Taman+Menteng+Jakarta" : "https://maps.google.com",
     mapsEmbedUrl: "https://www.google.com/maps?q=Jakarta&output=embed",

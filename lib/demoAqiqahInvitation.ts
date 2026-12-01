@@ -1,7 +1,6 @@
+import { getDemoMusicUrl } from "@/lib/demoMusic";
 import type { AqiqahInvitationData } from "@/types/aqiqah";
 import { AQIQAH_COVER_BY_THEME } from "@/lib/themeCoverImages";
-
-const DEMO_MUSIC_URL = "/music-library/acoustic-garden.mp3";
 
 export const COVER_BY_THEME = AQIQAH_COVER_BY_THEME;
 
@@ -62,7 +61,7 @@ export function getDemoAqiqahInvitation(theme: string): AqiqahInvitationData {
     brand: null,
 
     coverImage: COVER_BY_THEME[theme] || null,
-    musicUrl: royal || blush ? "/music-library/collection-20261130/aqiqah/dalam-doa-kami.mp3" : DEMO_MUSIC_URL,
+    musicUrl: getDemoMusicUrl("aqiqah", theme),
     videoUrl: null,
 
     mapsUrl: royal ? "https://www.google.com/maps/search/?api=1&query=Jl.+Melati+No.+12,+Jakarta" : "https://maps.google.com",

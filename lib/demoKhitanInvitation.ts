@@ -1,7 +1,6 @@
+import { getDemoMusicUrl } from "@/lib/demoMusic";
 import type { KhitanInvitationData } from "@/types/khitan";
 import { KHITAN_COVER_BY_THEME } from "@/lib/themeCoverImages";
-
-const DEMO_MUSIC_URL = "/music-library/elegant-waltz.mp3";
 
 const KHITAN_THEMES = [
   "khitan-warna",
@@ -45,7 +44,7 @@ export function getDemoKhitanInvitation(theme: string): KhitanInvitationData {
     brand: null,
 
     coverImage: COVER_BY_THEME[theme] || null,
-    musicUrl: DEMO_MUSIC_URL,
+    musicUrl: getDemoMusicUrl("khitan", theme),
     videoUrl: null,
 
     mapsUrl: "https://maps.google.com",

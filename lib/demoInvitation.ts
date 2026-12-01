@@ -394,7 +394,7 @@ const GALLERY_BY_THEME: Record<string, string[]> = {
 // Every wedding demo uses a vocal song. Tracks still vary by theme, but the
 // allowlist below intentionally excludes instrumental-only music.
 const MUSIC_BY_THEME: Record<string, string> = {
-  "adat-melayu": "/themes/adat-melayu/melayu.mp3",
+  "adat-melayu": WEDDING_VOCAL_TRACKS.indonesianBallad,
   "luxury-gold": WEDDING_VOCAL_TRACKS.indonesianBallad,
   "minimal-white": WEDDING_VOCAL_TRACKS.englishBallad,
   "islamic-green": WEDDING_VOCAL_TRACKS.islamicPrayer,
@@ -412,7 +412,7 @@ const MUSIC_BY_THEME: Record<string, string> = {
   "luxury-art-java-heritage": WEDDING_VOCAL_TRACKS.islamicRomance,
   "luxury-art-sakura": WEDDING_VOCAL_TRACKS.englishBallad,
   "adat-bali": WEDDING_VOCAL_TRACKS.indonesianBallad,
-  "adat-bali-motion": "/music/adat-bali.mp3",
+  "adat-bali-motion": WEDDING_VOCAL_TRACKS.indonesianBallad,
   "adat-sunda": WEDDING_VOCAL_TRACKS.indonesianBallad,
   "adat-minang": WEDDING_VOCAL_TRACKS.minangWedding,
   "adat-bugis": WEDDING_VOCAL_TRACKS.indonesianBallad,

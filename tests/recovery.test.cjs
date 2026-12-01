@@ -6,6 +6,51 @@ const path = require('node:path');
 const ts = require('typescript');
 const vm = require('node:vm');
 
+test('every registered demo route uses music from its current invitation category', async () => {
+  const { MUSIC_LIBRARY } = load('lib/musicLibrary.ts');
+  const registrySource = ts.createSourceFile('theme.ts', fs.readFileSync(path.join(__dirname, '../lib/theme.ts'), 'utf8'), ts.ScriptTarget.Latest, true);
+  const registries = {};
+  function collect(node) {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text.endsWith('Registry') && node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
+      registries[node.name.text] = Object.fromEntries(node.initializer.properties.map(property => [property.name.text, () => null]));
+    }
+    ts.forEachChild(node, collect);
+  }
+  collect(registrySource);
+  const element = (type, props) => ({ type, props });
+  for (const [category, route, registry] of [
+    ['wedding', 'demo', 'themeRegistry'],
+    ['aqiqah', 'demo-akikah', 'aqiqahThemeRegistry'],
+    ['khitan', 'demo-khitan', 'khitanThemeRegistry'],
+    ['birthday', 'demo-ulang-tahun', 'birthdayThemeRegistry'],
+  ]) {
+    const themes = Object.keys(registries[registry]);
+    assert.ok(themes.length > 0);
+    const Page = load(`app/${route}/[theme]/page.tsx`, {
+      '@/lib/theme': registries,
+      '@/lib/demoBrand': { getDemoBrand: async () => null },
+      '@/components/WhiteLabelFrame': () => null,
+      '@/components/WeddingThemeSafeArea': () => null,
+      'next/navigation': { notFound: () => { throw Error('Unexpected missing theme'); } },
+      'react/jsx-runtime': { jsx: element, jsxs: element },
+    }).default;
+    for (const theme of themes) {
+      const tree = await Page({ params: Promise.resolve({ theme }), searchParams: Promise.resolve({}) });
+      const invitation = tree.props.children.props.children.props.invitation;
+      const track = MUSIC_LIBRARY.find(track => track.url === invitation.musicUrl);
+      assert.equal(track?.category, category, `${route}/${theme}: ${invitation.musicUrl}`);
+    }
+  }
+});
+
+test('themed birthday demo songs match their subject and remain stable', () => {
+  const { getDemoMusicUrl } = load('lib/demoMusic.ts');
+  assert.match(getDemoMusicUrl('birthday', 'dino-adventure-party'), /petualangan-dino-kecil/);
+  assert.match(getDemoMusicUrl('birthday', 'little-astronaut-party'), /terbang-ke-bintang/);
+  assert.equal(getDemoMusicUrl('khitan', 'khitan-ksatria'), getDemoMusicUrl('khitan', 'khitan-ksatria'));
+  assert.match(getDemoMusicUrl('aqiqah', 'future-theme'), /\/aqiqah\//);
+});
+
 test('music catalog has playable assets for all four invitation categories', () => {
   const { MUSIC_LIBRARY, MUSIC_CATEGORIES, musicCategoryForInvitation } = load('lib/musicLibrary.ts');
   const expected = { wedding: 23, khitan: 5, aqiqah: 15, birthday: 8 };
