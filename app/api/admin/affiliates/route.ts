@@ -1,11 +1,12 @@
 import "server-only";
 
 import crypto from "node:crypto";
+import { generateAccountPassword } from "@/lib/accountPassword";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getSessionProfile } from "@/lib/supabase/dal";
 
-const password = () => crypto.randomBytes(9).toString("base64url");
+
 const codeFrom = (name: string) =>
   `${name.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "AFF"}${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
 
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
   }
   if (action !== "approve") return NextResponse.json({ error: "Aksi tidak valid." }, { status: 400 });
 
-  const temporaryPassword = password();
+  const temporaryPassword = generateAccountPassword();
   const { data: created, error: authError } = await supabase.auth.admin.createUser({
     email: application.email,
     password: temporaryPassword,

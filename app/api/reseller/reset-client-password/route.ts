@@ -2,14 +2,9 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
-import crypto from "node:crypto";
+import { generateAccountPassword } from "@/lib/accountPassword";
 import { getSessionProfile } from "@/lib/supabase/dal";
 
-const PASSWORD_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-
-function generatePassword() {
-  return Array.from({ length: 16 }, () => PASSWORD_ALPHABET[crypto.randomInt(PASSWORD_ALPHABET.length)]).join("");
-}
 
 // Reseller-scoped equivalent of /api/admin/reset-password. A reseller may
 // only reset a client's password if that client actually belongs to them
@@ -65,7 +60,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Client ini belum punya akun login." }, { status: 400 });
   }
 
-  const password = generatePassword();
+  const password = generateAccountPassword();
   const { data: updated, error } = await supabaseAdmin.auth.admin.updateUserById(client.user_id, { password });
 
   if (error || !updated.user) {

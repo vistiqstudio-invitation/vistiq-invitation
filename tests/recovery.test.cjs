@@ -6,6 +6,37 @@ const path = require('node:path');
 const ts = require('typescript');
 const vm = require('node:vm');
 
+test('generated account passwords have six easy-to-type lowercase letters and digits', () => {
+  const { generateAccountPassword } = load('lib/accountPassword.ts');
+  const passwords = Array.from({ length: 1000 }, () => generateAccountPassword());
+  for (const password of passwords) {
+    assert.equal(password.length, 6);
+    assert.match(password, /^[a-hjkmnp-z2-9]{6}$/);
+    assert.match(password, /[a-z]/);
+    assert.match(password, /[2-9]/);
+  }
+  assert.ok(new Set(passwords).size > 990);
+});
+
+test('dashboard password changes accept six characters and reject shorter passwords', async () => {
+  for (const password of ['ab23cd', 'ab23c']) {
+    let updated = null;
+    let cursor = 0;
+    const initial = [password, password, false];
+    const element = (type, props) => ({ type, props });
+    const Card = load('components/dashboard/ChangePasswordCard.tsx', {
+      react: { useState: () => [initial[cursor++], () => {}] },
+      'react/jsx-runtime': { jsx: element, jsxs: element },
+      '@/lib/supabase/client': { createClient: () => ({ auth: { updateUser: async data => { updated = data.password; return { error: null }; } } }) },
+      '@/styles/dashboard.module.css': {},
+    }, { alert: () => {} }).default;
+    const tree = Card();
+    const form = tree.props.children.find(child => child?.type === 'form');
+    await form.props.onSubmit({ preventDefault() {} });
+    assert.equal(updated, password.length === 6 ? password : null);
+  }
+});
+
 test('every registered demo route uses music from its current invitation category', async () => {
   const { MUSIC_LIBRARY } = load('lib/musicLibrary.ts');
   const registrySource = ts.createSourceFile('theme.ts', fs.readFileSync(path.join(__dirname, '../lib/theme.ts'), 'utf8'), ts.ScriptTarget.Latest, true);

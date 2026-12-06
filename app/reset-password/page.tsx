@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { MIN_PASSWORD_LENGTH } from "@/lib/passwordPolicy";
 import styles from "@/styles/dashboard.module.css";
 
 const roleHome: Record<string, string> = {
@@ -69,8 +70,8 @@ export default function ResetPasswordPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (password.length < 8) {
-      alert("Password minimal 8 karakter.");
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      alert(`Password minimal ${MIN_PASSWORD_LENGTH} karakter.`);
       return;
     }
 
@@ -142,7 +143,7 @@ export default function ResetPasswordPage() {
           <form onSubmit={handleSubmit} className={styles.form}>
             <input
               type="password"
-              placeholder="Password baru (min. 8 karakter)"
+              placeholder="Password baru (min. 6 karakter)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={styles.input}

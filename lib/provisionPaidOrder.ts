@@ -1,6 +1,6 @@
 import "server-only";
 
-import crypto from "node:crypto";
+import { generateAccountPassword } from "@/lib/accountPassword";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type CheckoutOrder = {
@@ -11,10 +11,6 @@ type CheckoutOrder = {
   customer_email: string;
   customer_phone: string;
 };
-
-function temporaryPassword() {
-  return `${crypto.randomBytes(18).toString("base64url")}Aa1!`;
-}
 
 function storefrontPackage(packageId: string) {
   const [prefix, category, ...themeParts] = packageId.split(":");
@@ -56,7 +52,7 @@ export async function provisionPaidOrder(
     const role = storefront || claimed.package_id === "client" ? "client" : "reseller";
     const { data: created, error: createError } = await supabase.auth.admin.createUser({
       email: claimed.customer_email,
-      password: temporaryPassword(),
+      password: generateAccountPassword(),
       email_confirm: true,
       user_metadata: { role, name: claimed.customer_name, whatsapp: claimed.customer_phone },
     });

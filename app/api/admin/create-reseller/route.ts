@@ -2,13 +2,10 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
-import crypto from "node:crypto";
+import { generateAccountPassword } from "@/lib/accountPassword";
 import { getSessionProfile } from "@/lib/supabase/dal";
 import { createAdminPaidPackageOrder } from "@/lib/createManualPackageOrder";
 
-function generatePassword() {
-  return crypto.randomBytes(9).toString("base64url");
-}
 
 export async function POST(request: Request) {
   const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -60,7 +57,7 @@ export async function POST(request: Request) {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  const password = generatePassword();
+  const password = generateAccountPassword();
 
   const { data: created, error: createUserError } =
     await supabaseAdmin.auth.admin.createUser({

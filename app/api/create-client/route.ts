@@ -2,10 +2,9 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
-import crypto from "node:crypto";
+import { generateAccountPassword } from "@/lib/accountPassword";
 import { getSessionProfile } from "@/lib/supabase/dal";
 
-function generatePassword() { return crypto.randomBytes(9).toString("base64url"); }
 
 export async function POST(request: Request) {
   const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -43,7 +42,7 @@ export async function POST(request: Request) {
   const salePrice = resellerBillingModel === "per_invitation" ? 0 : resellerPackage === "reseller" ? Math.max(1000, Number.isFinite(requestedSalePrice) ? requestedSalePrice : 100000) : Math.max(0, Number.isFinite(requestedSalePrice) ? requestedSalePrice : 100000);
   if (reseller_id) status = "pending";
 
-  const password = generatePassword();
+  const password = generateAccountPassword();
   const { data: created, error: createUserError } = await db.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { role: "client", name, whatsapp } });
   if (createUserError || !created.user) {
     const message = createUserError?.message.includes("already been registered") ? "Email ini sudah terdaftar." : createUserError?.message || "Gagal membuat akun login.";

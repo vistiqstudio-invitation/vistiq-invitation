@@ -2,14 +2,9 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
-import crypto from "node:crypto";
+import { generateAccountPassword } from "@/lib/accountPassword";
 import { getSessionProfile } from "@/lib/supabase/dal";
 
-const PASSWORD_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-
-function generatePassword() {
-  return Array.from({ length: 16 }, () => PASSWORD_ALPHABET[crypto.randomInt(PASSWORD_ALPHABET.length)]).join("");
-}
 
 // Sets a new password directly (bypassing the reset-email flow entirely),
 // so the owner can hand it to a customer over WhatsApp when Supabase's
@@ -39,7 +34,7 @@ export async function POST(request: Request) {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  const password = generatePassword();
+  const password = generateAccountPassword();
   const { data: updated, error } = await supabaseAdmin.auth.admin.updateUserById(userId, { password });
 
   if (error || !updated.user) {
