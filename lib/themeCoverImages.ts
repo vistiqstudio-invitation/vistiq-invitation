@@ -51,6 +51,21 @@ export const WEDDING_COVER_BY_THEME: Record<string, string> = {
 };
 
 export const THEME_CARD_PREVIEW_BY_THEME: Record<string, string> = {
+  // Two-device catalog artwork, composed from each theme’s actual demo screens.
+  "adat-bugis": "/theme-previews/catalog-two-phone/adat-bugis.webp",
+  "adat-bali": "/theme-previews/catalog-two-phone/adat-bali.webp",
+  "adat-sunda": "/theme-previews/catalog-two-phone/adat-sunda.webp",
+  "jawa-merah": "/theme-previews/catalog-two-phone/jawa-merah.webp",
+  "jawa-coklat": "/theme-previews/catalog-two-phone/jawa-coklat.webp",
+  "jawa-sepia": "/theme-previews/catalog-two-phone/jawa-sepia.webp",
+  "akikah-nur": "/theme-previews/catalog-two-phone/akikah-nur.webp",
+  "akikah-zaitun": "/theme-previews/catalog-two-phone/akikah-zaitun.webp",
+  "akikah-ceria": "/theme-previews/catalog-two-phone/akikah-ceria.webp",
+  "akikah-anugerah": "/theme-previews/catalog-two-phone/akikah-anugerah.webp",
+  "akikah-safir": "/theme-previews/catalog-two-phone/akikah-safir.webp",
+  "akikah-kasih": "/theme-previews/catalog-two-phone/akikah-kasih.webp",
+  "akikah-damai": "/theme-previews/catalog-two-phone/akikah-damai.webp",
+  "dino-adventure-party": "/theme-previews/catalog-two-phone/dino-adventure-party.webp",
   "royal-emerald-aqiqah": "/theme-previews/akikah/royal-emerald-aqiqah-card.webp",
   "blush-floral-aqiqah": "/theme-previews/akikah/blush-floral-aqiqah-card.webp",
   "little-moon-aqiqah": "/theme-previews/akikah/little-moon-aqiqah-card.webp",
@@ -82,7 +97,7 @@ export const THEME_CARD_PREVIEW_BY_THEME: Record<string, string> = {
   "ivory-botanica": "/theme-previews/wedding/ivory-botanica-card.jpg",
   "adat-bali-motion": "/theme-previews/wedding/adat-bali-motion-card.jpg",
   "adat-minang": "/themes/adat-minang/catalog.webp",
-  "adat-minang-motion": "/theme-previews/wedding/adat-minang-motion-card.jpg",
+  "adat-minang-motion": "/theme-previews/catalog-two-phone/adat-minang-motion.webp",
   "adat-jawa": "/theme-previews/wedding/adat-jawa-card-20261015.webp",
   "wayang-jawa-maroon": "/themes/wayang-jawa-maroon/catalog.webp",
   "jawa-sasmaya": "/theme-previews/wedding/jawa-sasmaya-card-20261015.webp",
@@ -136,6 +151,7 @@ export function getThemeCoverImage(themeKey: string, demoPath: string): string |
 }
 
 export function getThemeCardPreviewImage(themeKey: string, demoPath: string): string | null {
+  if (demoPath === "/demo-ulang-tahun" && THEME_CARD_PREVIEW_BY_THEME[themeKey]) return THEME_CARD_PREVIEW_BY_THEME[themeKey];
   if (demoPath === "/demo-akikah") return THEME_CARD_PREVIEW_BY_THEME[themeKey] ?? null;
   if (demoPath === "/demo-ulang-tahun" && (themeKey === "teddy-bear-party" || themeKey === "little-safari-party" || themeKey === "little-astronaut-party" || themeKey === "pink-butterfly-bow-party" || themeKey === "rainbow-melon-party" || themeKey === "dino-adventure-party")) {
     return BIRTHDAY_COVER_BY_THEME[themeKey];

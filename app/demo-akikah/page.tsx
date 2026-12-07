@@ -1,8 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
-import ThemeCoverPreview from "@/components/ThemeCoverPreview";
+import ThemeCatalogPreview from "@/components/ThemeCatalogPreview";
 import { aqiqahThemeList } from "@/lib/theme";
-import { getThemeCardPreviewImage, getThemeCoverImage } from "@/lib/themeCoverImages";
 import styles from "../demo/demo.module.css";
 
 const WA_NUMBER = "6281371338032";
@@ -24,7 +22,6 @@ export default function DemoAkikahPickerPage() {
 
         <div className={styles.grid}>
           {aqiqahThemeList.map((theme) => {
-            const cardImage = getThemeCardPreviewImage(theme.key, "/demo-akikah");
             const orderText = encodeURIComponent(
               `Halo Vistiq Invitation, saya ingin order undangan aqiqah tema ${theme.label}`
             );
@@ -32,13 +29,7 @@ export default function DemoAkikahPickerPage() {
             return (
               <div className={styles.card} key={theme.key}>
                 <div className={styles.cardPreview}>
-                  {cardImage ? <div className={`${styles.catalogPreview} ${styles.catalogPreviewCustom}`}>
-                    <Image src={cardImage} alt={`Preview katalog tema ${theme.label}`} fill sizes="(max-width: 640px) 50vw, (max-width: 1040px) 33vw, 260px" className={styles.catalogImage} />
-                  </div> : <ThemeCoverPreview
-                    coverImage={getThemeCoverImage(theme.key, "/demo-akikah")}
-                    swatch={theme.swatch}
-                    label={theme.label}
-                  />}
+                  <ThemeCatalogPreview theme={theme} demoPath="/demo-akikah" />
                 </div>
 
                 <div className={styles.cardBody}>

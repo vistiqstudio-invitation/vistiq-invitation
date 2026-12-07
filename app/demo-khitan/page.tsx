@@ -1,7 +1,6 @@
 import Link from "next/link";
-import ThemeCoverPreview from "@/components/ThemeCoverPreview";
+import ThemeCatalogPreview from "@/components/ThemeCatalogPreview";
 import { khitanThemeList } from "@/lib/theme";
-import { getThemeCardPreviewImage, getThemeCoverImage } from "@/lib/themeCoverImages";
 import styles from "../demo/demo.module.css";
 
 const WA_NUMBER = "6281371338032";
@@ -30,16 +29,7 @@ export default function DemoKhitanPickerPage() {
             return (
               <div className={styles.card} key={theme.key}>
                 <div className={styles.cardPreview}>
-                  <ThemeCoverPreview
-                    coverImage={
-                      getThemeCardPreviewImage(theme.key, "/demo-khitan") ??
-                      getThemeCoverImage(theme.key, "/demo-khitan")
-                    }
-                    swatch={theme.swatch}
-                    label={theme.label}
-                    demoPath="/demo-khitan"
-                    themeKey={theme.key}
-                  />
+                  <ThemeCatalogPreview theme={theme} demoPath="/demo-khitan" />
                 </div>
 
                 <div className={styles.cardBody}>

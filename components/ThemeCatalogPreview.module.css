@@ -1,0 +1,10 @@
+.preview { position: relative; width: 100%; aspect-ratio: 1; isolation: isolate; overflow: hidden; }
+.artwork { display: block; object-fit: contain; }
+.title { position: absolute; inset: 7% 7% auto; color: #fff; text-shadow: 0 1px 5px #0008; font: 500 clamp(12px, 1.7vw, 21px)/1.2 Georgia, serif; text-align: center; }
+.phone { position: absolute; width: 33%; aspect-ratio: 385/822; padding: 1.2%; border-radius: 15% / 7%; background: linear-gradient(105deg,#727571,#f4f2e9 18%,#232524 27%,#8c8c86 70%,#e4e2d7); box-shadow: 5px 10px 15px #0003; }
+.front { left: 15%; top: 25%; transform: rotate(-4deg); z-index: 2; }
+.back { right: 14%; top: 18%; transform: rotate(4deg); }
+.screen { position: relative; height: 100%; border: 1px solid #151715; border-radius: 12% / 6%; overflow: hidden; background: #f8f6f0; }
+.screen::after { content: ''; position: absolute; top: 3%; left: 34%; width: 32%; height: 3.5%; border-radius: 99px; background: #101210; }
+.cover { display: block; object-fit: cover; object-position: center top; }
+.screen > span { display: grid; place-items: center; height: 100%; padding: 8px; text-align: center; font: 12px Georgia,serif; color: #233128; }
