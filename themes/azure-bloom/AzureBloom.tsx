@@ -480,6 +480,13 @@ function prepareReference(
   const groomName = displayName(invitation.groom);
   const firstEvent = invitation.events[0];
   const secondEvent = invitation.events[1] || firstEvent;
+  // This reference design has two fixed event cards. For Arif & Weni,
+  // show both reception dates together in the second card and on the cover.
+  const receptionDateLabel = invitation.slug === "arif-weni" &&
+    invitation.events[1]?.rawDate?.startsWith("2027-01-18") &&
+    invitation.events[2]?.rawDate?.startsWith("2027-01-19")
+      ? "18 & 19 Januari 2027"
+      : null;
   const guestName = guest || "Nama Tamu";
   const instagram = invitation.groom.instagram || invitation.bride.instagram;
   const brandName = invitation.brand?.name || "Vistiq Invitation";
@@ -544,7 +551,7 @@ function prepareReference(
     "#home .elementor-element-3da322da .elementor-widget-container",
     invitation.opening.description?.trim() || "Kami berharap Anda menjadi bagian dari hari istimewa kami.",
   );
-  setText(doc, "#home .elementor-element-31d6eccf .elementor-widget-container", invitation.coverEvent?.date || firstEvent?.date || "");
+  setText(doc, "#home .elementor-element-31d6eccf .elementor-widget-container", receptionDateLabel || invitation.coverEvent?.date || firstEvent?.date || "");
 
   setText(doc, "#mempelai .elementor-element-5db6a90 .elementor-heading-title", invitation.opening.greeting?.trim() || "Assalamu'alaikum Wr. Wb");
   setText(doc, "#mempelai .elementor-element-54f7706b .elementor-widget-container", PLACEHOLDER_INTRO);
@@ -590,7 +597,7 @@ function prepareReference(
   setText(doc, "#date .elementor-element-157099ba .elementor-widget-container", firstEvent?.date || "");
   setText(doc, "#date .elementor-element-71face8a .elementor-widget-container", firstEvent ? `Pukul : ${firstEvent.time}` : "");
   setEventPlace(doc, "#date .elementor-element-3eaff97b .elementor-widget-container", firstEvent?.location || "");
-  setText(doc, "#date .elementor-element-3e28174d .elementor-widget-container", secondEvent?.date || "");
+  setText(doc, "#date .elementor-element-3e28174d .elementor-widget-container", receptionDateLabel || secondEvent?.date || "");
   setText(doc, "#date .elementor-element-25a7de9e .elementor-widget-container", secondEvent ? `Pukul : ${secondEvent.time}` : "");
   setEventPlace(doc, "#date .elementor-element-3f33b338 .elementor-widget-container", secondEvent?.location || "");
   setQuote(
