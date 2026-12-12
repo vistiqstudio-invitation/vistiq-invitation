@@ -73,7 +73,7 @@ function Photo({ src, alt, className = "", priority = false }: { src: string | n
   return <div className={className}>{src ? <Image src={src} alt={alt} fill sizes="(max-width: 520px) 100vw, 420px" priority={priority}/> : null}</div>;
 }
 
-function MotionPhoto({ src, alt, className = "", delay = 0, direction = "scale", amount = 0.18 }: { src: string | null | undefined; alt: string; className?: string; delay?: number; direction?: Direction; amount?: number }) {
+function MotionPhoto({ src, alt, className = "", delay = 0, direction = "scale", amount = 0.18, objectPosition }: { src: string | null | undefined; alt: string; className?: string; delay?: number; direction?: Direction; amount?: number; objectPosition?: string }) {
   return (
     <motion.div
       className={className}
@@ -82,7 +82,7 @@ function MotionPhoto({ src, alt, className = "", delay = 0, direction = "scale",
       viewport={{ once: true, amount, margin: "0px 0px -7% 0px" }}
       transition={{ duration: 0.82, delay, ease }}
     >
-      {src ? <Image src={src} alt={alt} fill sizes="(max-width: 520px) 100vw, 420px"/> : null}
+      {src ? <Image src={src} alt={alt} fill sizes="(max-width: 520px) 100vw, 420px" style={objectPosition ? { objectPosition } : undefined}/> : null}
     </motion.div>
   );
 }
@@ -247,12 +247,13 @@ function youtubeEmbed(url: string | null) {
 
 function Gallery({ invitation }: { invitation: InvitationData }) {
   const video = youtubeEmbed(invitation.videoUrl);
-  const photos = invitation.gallery.slice(0, 8);
+  const isAldiLiana = invitation.slug === "aldi-liana";
+  const photos = isAldiLiana ? invitation.gallery : invitation.gallery.slice(0, 8);
   return (
     <section id="gallery" className={styles.gallerySection}>
       <Reveal className={styles.galleryHeading} direction="scale"><em>Our</em><b>Gallery</b></Reveal>
       {video ? <Reveal className={styles.videoBox} direction="scale" delay={0.08}><iframe src={video} title="Wedding video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></Reveal> : null}
-      <div className={styles.galleryGrid}>{photos.map((src, i) => <MotionPhoto key={`${src}-${i}`} src={src} alt={`Gallery ${i + 1}`} className={`${styles.galleryItem} ${i === 4 ? styles.galleryWide : ""}`} direction={i % 2 === 0 ? "left" : "right"} delay={(i % 4) * 0.055} amount={0.12}/>)}</div>
+      <div className={styles.galleryGrid}>{photos.map((src, i) => <MotionPhoto key={`${src}-${i}`} src={src} alt={`Gallery ${i + 1}`} objectPosition={isAldiLiana ? `${invitation.galleryPositions?.[src]?.x ?? 50}% ${invitation.galleryPositions?.[src]?.y ?? 50}%` : undefined} className={`${styles.galleryItem} ${i === 4 ? styles.galleryWide : ""}`} direction={i % 2 === 0 ? "left" : "right"} delay={(i % 4) * 0.055} amount={0.12}/>)}</div>
     </section>
   );
 }
