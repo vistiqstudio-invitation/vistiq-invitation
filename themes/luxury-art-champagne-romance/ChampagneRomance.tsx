@@ -214,7 +214,7 @@ function EventCard({ event, photo, side, reverse = false }: { event: InvitationD
         <motion.div className={styles.eventSide} initial={{ opacity: 0, x: reverse ? 22 : -22 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ delay: 0.18, duration: 0.62, ease }}>{side}</motion.div>
         <motion.div className={styles.eventDetails} initial={{ opacity: 0, x: reverse ? -20 : 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.22 }} transition={{ delay: 0.2, duration: 0.68, ease }}>
           <div className={styles.eventDate}><motion.strong initial={{ opacity: 0, scale: 0.82 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.28, duration: 0.55, ease }}>{p.date}</motion.strong><span>{p.weekday.toUpperCase()}<br/>{p.month.toUpperCase()}<br/>{p.year}</span></div>
-          <hr/><p>◷ &nbsp; {event.time} - Selesai</p><h4>Lokasi Acara</h4><b>{event.location}</b>
+          <hr/><p>◷ &nbsp; {event.time}{/selesai|\-|–/.test(event.time.toLowerCase()) ? "" : " - Selesai"}</p><h4>Lokasi Acara</h4><b>{event.location}</b>
           <motion.a href={maps} target="_blank" rel="noreferrer" initial={{ opacity: 0, y: 10, scale: 0.95 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.36, duration: 0.55, ease }}><Icon name="pin"/> Google Maps</motion.a>
         </motion.div>
       </motion.div>
@@ -226,7 +226,7 @@ function Events({ invitation }: { invitation: InvitationData }) {
   return (
     <section id="event" className={styles.eventsSection}>
       <Reveal className={styles.eventHeading} direction="scale"><b>Wedding</b><em>Event</em></Reveal>
-      {invitation.events.slice(0, 2).map((event, i) => <EventCard key={`${event.name}-${i}`} event={event} photo={invitation.gallery[4 + i] || invitation.gallery[i] || invitation.coverImage} side={i === 0 ? "AKAD NIKAH" : "RESEPSI"} reverse={i === 1}/>) }
+      {invitation.events.slice(0, 2).map((event, i) => <EventCard key={`${event.name}-${i}`} event={event} photo={invitation.gallery[4 + i] || invitation.gallery[i] || invitation.coverImage} side={invitation.slug === "aldi-liana" ? "RESEPSI" : i === 0 ? "AKAD NIKAH" : "RESEPSI"} reverse={i === 1}/>) }
     </section>
   );
 }
