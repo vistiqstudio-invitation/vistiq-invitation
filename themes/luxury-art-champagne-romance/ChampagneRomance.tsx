@@ -190,14 +190,14 @@ function Couple({ invitation }: { invitation: InvitationData }) {
         <motion.div className={styles.personSageBride} initial={{ opacity: 0, x: -24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.7, ease }}/>
         <MotionPhoto src={bridePhoto} alt={invitation.bride.name} className={styles.personPhotoBride} direction="left" delay={0.08}/>
         <motion.div className={styles.personWhiteBride} initial={{ opacity: 0, x: 26 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ delay: 0.12, duration: 0.72, ease }}/>
-        <Reveal className={styles.verticalBride} direction="down" delay={0.2}>THE GROOM</Reveal>
+        <Reveal className={styles.verticalBride} direction="down" delay={0.2}>{invitation.slug === "aldi-liana" ? "THE BRIDE" : "THE GROOM"}</Reveal>
         <Reveal className={styles.personInfoBride} delay={0.24}><h3>{invitation.bride.name}</h3><p>{invitation.bride.parents}</p></Reveal>
       </Reveal>
       <Reveal className={styles.personGroom} direction="right" amount={0.14}>
         <motion.div className={styles.personSageGroom} initial={{ opacity: 0, x: 24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.7, ease }}/>
         <MotionPhoto src={groomPhoto} alt={invitation.groom.name} className={styles.personPhotoGroom} direction="right" delay={0.08}/>
         <motion.div className={styles.personWhiteGroom} initial={{ opacity: 0, x: -26 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ delay: 0.12, duration: 0.72, ease }}/>
-        <Reveal className={styles.verticalGroom} direction="down" delay={0.2}>THE BRIDE</Reveal>
+        <Reveal className={styles.verticalGroom} direction="down" delay={0.2}>{invitation.slug === "aldi-liana" ? "THE GROOM" : "THE BRIDE"}</Reveal>
         <Reveal className={styles.personInfoGroom} delay={0.24}><h3>{invitation.groom.name}</h3><p>{invitation.groom.parents}</p></Reveal>
       </Reveal>
     </section>
