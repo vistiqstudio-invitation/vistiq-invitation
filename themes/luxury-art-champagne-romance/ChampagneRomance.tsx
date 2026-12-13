@@ -204,9 +204,9 @@ function Couple({ invitation }: { invitation: InvitationData }) {
   );
 }
 
-function EventCard({ event, photo, side, reverse = false }: { event: InvitationData["events"][number]; photo: string | null | undefined; side: string; reverse?: boolean }) {
+function EventCard({ event, photo, side, reverse = false, mapsOverride }: { event: InvitationData["events"][number]; photo: string | null | undefined; side: string; reverse?: boolean; mapsOverride?: string }) {
   const p = dateParts(event.rawDate || event.date);
-  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`;
+  const maps = mapsOverride || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`;
   return (
     <motion.div className={`${styles.eventCard} ${reverse ? styles.eventReverse : ""}`} initial={{ opacity: 0, y: 38, scale: 0.97 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: 0.16, margin: "0px 0px -6% 0px" }} transition={{ duration: 0.82, ease }}>
       <MotionPhoto src={photo} alt={event.name} className={styles.eventPhoto} direction="scale" delay={0.06}/>
@@ -226,7 +226,7 @@ function Events({ invitation }: { invitation: InvitationData }) {
   return (
     <section id="event" className={styles.eventsSection}>
       <Reveal className={styles.eventHeading} direction="scale"><b>Wedding</b><em>Event</em></Reveal>
-      {invitation.events.slice(0, 2).map((event, i) => <EventCard key={`${event.name}-${i}`} event={event} photo={invitation.gallery[4 + i] || invitation.gallery[i] || invitation.coverImage} side={invitation.slug === "aldi-liana" ? "RESEPSI" : i === 0 ? "AKAD NIKAH" : "RESEPSI"} reverse={i === 1}/>) }
+      {invitation.events.slice(0, 2).map((event, i) => <EventCard key={`${event.name}-${i}`} event={event} photo={invitation.gallery[4 + i] || invitation.gallery[i] || invitation.coverImage} side={invitation.slug === "aldi-liana" ? "RESEPSI" : i === 0 ? "AKAD NIKAH" : "RESEPSI"} mapsOverride={invitation.slug === "aldi-liana" ? event.mapsUrl || invitation.mapsUrl || undefined : undefined} reverse={i === 1}/>) }
     </section>
   );
 }
