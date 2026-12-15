@@ -56,6 +56,7 @@ function displayName(person: InvitationData["groom"] | InvitationData["bride"]) 
 }
 
 function coupleName(invitation: InvitationData) {
+  if (invitation.slug === "hana-dan-galuh") return (invitation.bride.nickname || displayName(invitation.bride)) + " & " + (invitation.groom.nickname || displayName(invitation.groom));
   return (invitation.groom.nickname || displayName(invitation.groom)) + " & " + (invitation.bride.nickname || displayName(invitation.bride));
 }
 
@@ -720,6 +721,17 @@ function prepareGift(doc: Document, invitation: InvitationData) {
     if (label && account.bankName?.toUpperCase() !== "BCA") label.textContent = account.bankName || "Bank";
   });
 
+  if (invitation.slug === "hana-dan-galuh" && invitation.contactWhatsapp) {
+    const phone = invitation.contactWhatsapp.replace(/\D/g, "");
+    const link = doc.createElement("a");
+    link.href = "https://wa.me/" + (phone.startsWith("0") ? "62" + phone.slice(1) : phone);
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    link.textContent = "Konfirmasi Wedding Gift";
+    link.style.cssText = "display:block;text-align:center;padding:12px;color:inherit;font-weight:600;";
+    section.appendChild(link);
+  }
+
   const shippingValue = section.querySelector<HTMLElement>(
     ".idb-kirim-hadiah__value"
   );
@@ -839,7 +851,7 @@ function prepareReference(
     "Ornamen gunungan adat Jawa"
   );
   const groomInitial = displayName(invitation.groom).trim().charAt(0).toLocaleUpperCase("id-ID");
-  const brideInitial = displayName(invitation.bride).trim().charAt(0).toLocaleUpperCase("id-ID");
+  const brideInitial = (invitation.slug === "hana-dan-galuh" ? invitation.bride.nickname || displayName(invitation.bride) : displayName(invitation.bride)).trim().charAt(0).toLocaleUpperCase("id-ID");
   setText(doc, "#home .vistiq-wayang-initial-groom", groomInitial);
   setText(doc, "#home .vistiq-wayang-initial-bride", brideInitial);
   setText(
@@ -905,6 +917,17 @@ function prepareReference(
     "Instagram " + displayName(invitation.bride)
   );
 
+  if (invitation.slug === "hana-dan-galuh") {
+    setText(doc, "#catin .elementor-element-3a9b726f .elementor-heading-title", displayName(invitation.bride));
+    setText(doc, "#catin .elementor-element-7f33e308 .elementor-heading-title", displayName(invitation.groom));
+    setText(doc, "#catin .elementor-element-7a3ef824 .elementor-widget-container", invitation.bride.parents ? "Putri dari " + invitation.bride.parents : "");
+    setText(doc, "#catin .elementor-element-67c00b43 .elementor-widget-container", invitation.groom.parents ? "Putra dari " + invitation.groom.parents : "");
+    setImage(doc, "#catin .elementor-element-2de7c263 img", invitation.bride.photo, "Foto " + displayName(invitation.bride));
+    setImage(doc, "#catin .elementor-element-22dcdb2c img", invitation.groom.photo, "Foto " + displayName(invitation.groom));
+    setSocialLink(doc, "#catin .elementor-element-f3eabda a", invitation.bride.instagram, "Instagram " + displayName(invitation.bride));
+    setSocialLink(doc, "#catin .elementor-element-7fa44e71 a", invitation.groom.instagram, "Instagram " + displayName(invitation.groom));
+  }
+
   const customQuote = invitation.opening.quote?.trim();
   const quote = customQuote || "Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.";
   setQuote(
@@ -956,7 +979,7 @@ function prepareReference(
   cleanups.push(countdownClean);
 
   const stream = doc.querySelector<HTMLElement>(".stream-con");
-  const streamUrl = sourceWithoutHash(invitation.liveStreamingUrl);
+  const streamUrl = sourceWithoutHash(invitation.slug === "hana-dan-galuh" ? "https://www.instagram.com/yudhistira_ok/" : invitation.liveStreamingUrl);
   if (!streamUrl) {
     hideElement(stream);
   } else {
