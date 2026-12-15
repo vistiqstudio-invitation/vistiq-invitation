@@ -93,10 +93,10 @@ function normalizeInvitation(raw: Record<string, any>): InvitationData {
   const story: StoryItem[] = [1, 2, 3, 4, 5]
     .map((n) => ({
       year: raw[`story_${n}_year`] || "",
-      title: raw[`story_${n}_title`],
+      title: raw[`story_${n}_title`] || "",
       description: raw[`story_${n}_desc`],
     }))
-    .filter((item): item is StoryItem => Boolean(item.title && item.description));
+    .filter((item): item is StoryItem => Boolean(item.description && (raw.slug === "hana-dan-galuh" || item.title)));
 
   const storyPhotos = [1, 2, 3, 4, 5].map((n) =>
     firstNonEmpty(raw[`story_${n}_photo`])
