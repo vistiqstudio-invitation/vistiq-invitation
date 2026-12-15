@@ -727,8 +727,12 @@ function prepareGift(doc: Document, invitation: InvitationData) {
     link.href = "https://wa.me/" + (phone.startsWith("0") ? "62" + phone.slice(1) : phone);
     link.target = "_blank";
     link.rel = "noreferrer";
-    link.textContent = "Konfirmasi Wedding Gift";
-    link.style.cssText = "display:block;text-align:center;padding:12px;color:inherit;font-weight:600;";
+    const icon = doc.createElement("i");
+    icon.className = "fab fa-whatsapp";
+    icon.setAttribute("aria-hidden", "true");
+    icon.style.cssText = "font-size:21px;line-height:1;";
+    link.append(icon, doc.createTextNode("Konfirmasi Wedding Gift"));
+    link.style.cssText = "display:inline-flex;align-items:center;justify-content:center;gap:9px;align-self:center;max-width:100%;box-sizing:border-box;text-align:center;padding:13px 20px;color:#fff;background:#825129;border-radius:999px;font-weight:600;text-decoration:none;margin:12px auto;min-height:44px;";
     section.appendChild(link);
   }
 
