@@ -942,6 +942,31 @@ function prepareReference(
     hideElement(storySection);
   } else {
     showElement(storySection);
+    if (invitation.slug === "hana-dan-galuh" && storySection) {
+      storySection.classList.add("hana-story-readable");
+      const style = doc.createElement("style");
+      style.textContent = `
+        .vistiq-wayang .hana-story-readable,
+        .hana-story-readable .e-con-inner,
+        .hana-story-readable .elementor-element-361fc64e,
+        .hana-story-readable .ls-con,
+        .hana-story-readable .ls-con .elementor-widget-container,
+        .hana-story-readable .idb-timeline,
+        .hana-story-readable .idb-timeline__list,
+        .hana-story-readable .idb-timeline__item,
+        .hana-story-readable .idb-timeline__content {
+          height:auto!important; max-height:none!important; overflow:visible!important;
+        }
+        .hana-story-readable .elementor-element-361fc64e {padding-bottom:160px!important;}
+        .hana-story-readable .elementor-element-361fc64e::after {display:none!important;}
+        .hana-story-readable .vistiq-scene-puppet {bottom:12px!important; top:auto!important; width:min(26%,100px)!important; z-index:1!important;}
+        .hana-story-readable .ls-con {position:relative!important; z-index:3!important; width:100%!important; box-sizing:border-box; padding:0 18px!important;}
+        .hana-story-readable .idb-timeline__content {opacity:1!important; visibility:visible!important; transform:none!important; filter:none!important;}
+        .hana-story-readable .idb-timeline__desc {display:block!important; height:auto!important; max-height:none!important; overflow:visible!important; white-space:pre-wrap!important; overflow-wrap:anywhere; -webkit-line-clamp:unset!important;}
+      `;
+      doc.head.appendChild(style);
+      cleanups.push(() => style.remove());
+    }
     setText(
       doc,
       ".elementor-element-689aed41 .elementor-element-23d59e32 .elementor-heading-title",
