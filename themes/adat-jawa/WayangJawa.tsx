@@ -999,8 +999,18 @@ function prepareReference(
       showElement(item);
       const title = item.querySelector<HTMLElement>(".idb-timeline__title");
       const description = item.querySelector<HTMLElement>(".idb-timeline__desc");
-      if (title) title.textContent = story.year + " · " + story.title;
-      if (description) description.textContent = story.description;
+      if (invitation.slug === "hana-dan-galuh") {
+        const heading = [story.year, story.title].filter(Boolean).join(" · ");
+        if (title) {
+          title.textContent = heading;
+          if (!heading) hideElement(title);
+          else showElement(title);
+        }
+        if (description) description.textContent = story.description.replace(/\\n/g, "\n");
+      } else {
+        if (title) title.textContent = story.year + " · " + story.title;
+        if (description) description.textContent = story.description;
+      }
     });
   }
 
