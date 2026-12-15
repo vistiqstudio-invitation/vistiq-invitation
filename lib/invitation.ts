@@ -189,6 +189,10 @@ function normalizeInvitation(raw: Record<string, any>): InvitationData {
     });
   }
 
+  if (raw.slug === "hana-dan-galuh" && raw.gift_account_number && !gifts.some(gift => gift.accountNumber === raw.gift_account_number)) {
+    gifts.push({ owner: "Mempelai Pria", bankName: raw.gift_bank_name, accountNumber: raw.gift_account_number, accountName: raw.gift_account_name });
+  }
+
   return {
     id: raw.id,
     slug: raw.slug,
