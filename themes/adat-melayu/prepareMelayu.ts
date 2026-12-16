@@ -153,25 +153,35 @@ export function prepareMelayu(doc: Document, invitation: InvitationData, onOpen:
     });
   }
   hide(doc.querySelector(".ls-section"), !invitation.story.length);
+  if (invitation.slug === "istiqlal-maharani") {
+    const original = doc.querySelector(".e-gallery-container, .vistiq-portrait-gallery");
+    const photos = invitation.gallery.map(photo => safeUrl(photo)).filter(Boolean);
+    if (original && photos.length) {
+      const root = doc.createElement("div"); root.className = "vistiq-portrait-gallery";
+      root.style.cssText = "display:block!important;width:100%!important;height:auto!important;padding:0!important;margin:0 auto!important;max-width:420px;";
+      const photo = doc.createElement("img");
+      photo.style.cssText = "display:block!important;width:100%!important;height:auto!important;aspect-ratio:2/3;object-fit:contain!important;border-radius:12px;background:#65171b;touch-action:pan-y;";
+      photo.draggable = false;
+      const nav = doc.createElement("div"); nav.style.cssText = "display:flex;align-items:center;justify-content:center;gap:20px;margin:12px 0;color:#f5d69b;";
+      const prev = doc.createElement("button"), next = doc.createElement("button"), count = doc.createElement("span");
+      prev.type = next.type = "button"; prev.textContent = "‹"; next.textContent = "›";
+      prev.setAttribute("aria-label","Foto sebelumnya"); next.setAttribute("aria-label","Foto berikutnya");
+      [prev,next].forEach(b => b.style.cssText = "border:1px solid #f5d69b;border-radius:50%;width:36px;height:36px;background:transparent;color:#f5d69b;font-size:24px;padding:0;");
+      let index = 0;
+      const render = () => { photo.src = photos[index]; photo.alt = "Foto " + (index+1); count.textContent = (index+1) + " / " + photos.length; };
+      const move = (step: number) => { index = (index + step + photos.length) % photos.length; render(); };
+      prev.addEventListener("click", () => move(-1), {signal}); next.addEventListener("click", () => move(1), {signal});
+      let x = 0, y = 0;
+      photo.addEventListener("touchstart", e => { x = e.changedTouches[0].clientX; y = e.changedTouches[0].clientY; }, {signal,passive:true});
+      photo.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX-x, dy = e.changedTouches[0].clientY-y; if(Math.abs(dx)>35 && Math.abs(dx)>Math.abs(dy)) move(dx<0?1:-1); }, {signal,passive:true});
+      nav.append(prev,count,next); root.append(photo,nav); original.replaceWith(root); render();
+    }
+  } else {
   const gallery = doc.querySelector(".e-gallery-container");
   const galleryTemplates = Array.from(gallery?.querySelectorAll(".e-gallery-item") || []);
   const template = galleryTemplates[0];
   if (gallery && template) {
     gallery.replaceChildren();
-    if (invitation.slug === "istiqlal-maharani") {
-      gallery.classList.add("vistiq-istiqlal-slider");
-      const style = doc.createElement("style");
-      style.textContent = `
-        .vistiq-istiqlal-slider {display:flex!important;flex-direction:row!important;gap:0!important;height:auto!important;min-height:0!important;padding:0!important;position:relative!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scrollbar-width:none; border-radius:12px;}
-        .vistiq-istiqlal-slider::-webkit-scrollbar {display:none;}
-        .vistiq-istiqlal-slider::before,.vistiq-istiqlal-slider::after {display:none!important;content:none!important;}
-        .vistiq-istiqlal-slider .e-gallery-item {position:relative!important;inset:auto!important;transform:none!important;flex:0 0 100%!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;aspect-ratio:2/3;display:block!important;overflow:hidden!important;border-radius:12px!important;scroll-snap-align:start;}
-        .vistiq-istiqlal-slider .e-gallery-image {position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#65171b;border-radius:inherit!important;}
-        .vistiq-istiqlal-nav {display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0;color:#f5d69b;}
-        .vistiq-istiqlal-nav button {border:1px solid #f5d69b;border-radius:50%;width:36px;height:36px;background:transparent;color:#f5d69b;font-size:22px;line-height:1;padding:0;cursor:pointer;}
-      `;
-      doc.head.append(style);
-    }
     if (invitation.gallery.length !== galleryTemplates.length || (invitation.galleryLayout && invitation.galleryLayout !== "auto")) gallery.classList.add("vistiq-grid-gallery");
     invitation.gallery.forEach((photo, index) => {
       const src = safeUrl(photo); if (!src) return;
@@ -185,18 +195,6 @@ export function prepareMelayu(doc: Document, invitation: InvitationData, onOpen:
       }, { signal }); gallery.append(a);
     });
   }
-  if (invitation.slug === "istiqlal-maharani" && gallery && gallery.children.length) {
-    const track = gallery as HTMLElement;
-    const nav = doc.createElement("div"); nav.className = "vistiq-istiqlal-nav";
-    const prev = doc.createElement("button"), next = doc.createElement("button"), count = doc.createElement("span");
-    prev.type = next.type = "button"; prev.textContent = "‹"; next.textContent = "›";
-    prev.setAttribute("aria-label", "Foto sebelumnya"); next.setAttribute("aria-label", "Foto berikutnya");
-    const current = () => Math.max(0, Math.min(track.children.length - 1, Math.round(track.scrollLeft / (track.clientWidth || 1))));
-    const refresh = () => { count.textContent = (current() + 1) + " / " + track.children.length; prev.disabled = current() === 0; next.disabled = current() === track.children.length - 1; };
-    const move = (step: number) => track.scrollTo({left: Math.max(0, Math.min(track.children.length - 1, current() + step)) * track.clientWidth, behavior: "smooth"});
-    prev.addEventListener("click", () => move(-1), {signal}); next.addEventListener("click", () => move(1), {signal});
-    track.addEventListener("scroll", refresh, {signal, passive:true});
-    nav.append(prev, count, next); track.after(nav); refresh();
   }
   hide(doc.querySelector(".elementor-element-72d5a014"), !invitation.gallery.length);
   const stream = doc.querySelector<HTMLElement>(".stream-con"); hide(stream, !invitation.liveStreamingUrl);
