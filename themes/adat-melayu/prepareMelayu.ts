@@ -159,14 +159,16 @@ export function prepareMelayu(doc: Document, invitation: InvitationData, onOpen:
   if (gallery && template) {
     gallery.replaceChildren();
     if (invitation.slug === "istiqlal-maharani") {
-      gallery.classList.add("vistiq-istiqlal-collage");
+      gallery.classList.add("vistiq-istiqlal-slider");
       const style = doc.createElement("style");
       style.textContent = `
-        .vistiq-istiqlal-collage {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;height:auto!important;min-height:0!important;padding:0!important;position:relative!important;}
-        .vistiq-istiqlal-collage::before,.vistiq-istiqlal-collage::after {display:none!important;content:none!important;}
-        .vistiq-istiqlal-collage .e-gallery-item {position:relative!important;inset:auto!important;transform:none!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;aspect-ratio:2/3;display:block!important;overflow:hidden!important;border-radius:12px!important;}
-        .vistiq-istiqlal-collage .e-gallery-item:nth-child(5n+1) {grid-column:1/-1;aspect-ratio:4/3;}
-        .vistiq-istiqlal-collage .e-gallery-image {position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;background-size:cover!important;background-position:center 40%!important;border-radius:inherit!important;}
+        .vistiq-istiqlal-slider {display:flex!important;flex-direction:row!important;gap:0!important;height:auto!important;min-height:0!important;padding:0!important;position:relative!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scrollbar-width:none; border-radius:12px;}
+        .vistiq-istiqlal-slider::-webkit-scrollbar {display:none;}
+        .vistiq-istiqlal-slider::before,.vistiq-istiqlal-slider::after {display:none!important;content:none!important;}
+        .vistiq-istiqlal-slider .e-gallery-item {position:relative!important;inset:auto!important;transform:none!important;flex:0 0 100%!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;aspect-ratio:2/3;display:block!important;overflow:hidden!important;border-radius:12px!important;scroll-snap-align:start;}
+        .vistiq-istiqlal-slider .e-gallery-image {position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#65171b;border-radius:inherit!important;}
+        .vistiq-istiqlal-nav {display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0;color:#f5d69b;}
+        .vistiq-istiqlal-nav button {border:1px solid #f5d69b;border-radius:50%;width:36px;height:36px;background:transparent;color:#f5d69b;font-size:22px;line-height:1;padding:0;cursor:pointer;}
       `;
       doc.head.append(style);
     }
@@ -182,6 +184,19 @@ export function prepareMelayu(doc: Document, invitation: InvitationData, onOpen:
         button.onclick = () => dialog.close(); dialog.addEventListener("close", () => dialog.remove(), { once: true }); dialog.append(image, button); doc.body.append(dialog); dialog.showModal();
       }, { signal }); gallery.append(a);
     });
+  }
+  if (invitation.slug === "istiqlal-maharani" && gallery && gallery.children.length) {
+    const track = gallery as HTMLElement;
+    const nav = doc.createElement("div"); nav.className = "vistiq-istiqlal-nav";
+    const prev = doc.createElement("button"), next = doc.createElement("button"), count = doc.createElement("span");
+    prev.type = next.type = "button"; prev.textContent = "‹"; next.textContent = "›";
+    prev.setAttribute("aria-label", "Foto sebelumnya"); next.setAttribute("aria-label", "Foto berikutnya");
+    const current = () => Math.max(0, Math.min(track.children.length - 1, Math.round(track.scrollLeft / (track.clientWidth || 1))));
+    const refresh = () => { count.textContent = (current() + 1) + " / " + track.children.length; prev.disabled = current() === 0; next.disabled = current() === track.children.length - 1; };
+    const move = (step: number) => track.scrollTo({left: Math.max(0, Math.min(track.children.length - 1, current() + step)) * track.clientWidth, behavior: "smooth"});
+    prev.addEventListener("click", () => move(-1), {signal}); next.addEventListener("click", () => move(1), {signal});
+    track.addEventListener("scroll", refresh, {signal, passive:true});
+    nav.append(prev, count, next); track.after(nav); refresh();
   }
   hide(doc.querySelector(".elementor-element-72d5a014"), !invitation.gallery.length);
   const stream = doc.querySelector<HTMLElement>(".stream-con"); hide(stream, !invitation.liveStreamingUrl);
