@@ -1018,7 +1018,7 @@ function prepareReference(
   cleanups.push(countdownClean);
 
   const stream = doc.querySelector<HTMLElement>(".stream-con");
-  const streamUrl = sourceWithoutHash(invitation.slug === "hana-dan-galuh" ? "https://www.instagram.com/yudhistira_ok/" : invitation.liveStreamingUrl);
+  const streamUrl = invitation.slug === "hana-dan-galuh" ? "" : sourceWithoutHash(invitation.liveStreamingUrl);
   if (!streamUrl) {
     hideElement(stream);
   } else {
