@@ -158,6 +158,18 @@ export function prepareMelayu(doc: Document, invitation: InvitationData, onOpen:
   const template = galleryTemplates[0];
   if (gallery && template) {
     gallery.replaceChildren();
+    if (invitation.slug === "istiqlal-maharani") {
+      gallery.classList.add("vistiq-istiqlal-collage");
+      const style = doc.createElement("style");
+      style.textContent = `
+        .vistiq-istiqlal-collage {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;height:auto!important;min-height:0!important;padding:0!important;position:relative!important;}
+        .vistiq-istiqlal-collage::before,.vistiq-istiqlal-collage::after {display:none!important;content:none!important;}
+        .vistiq-istiqlal-collage .e-gallery-item {position:relative!important;inset:auto!important;transform:none!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;aspect-ratio:2/3;display:block!important;overflow:hidden!important;border-radius:12px!important;}
+        .vistiq-istiqlal-collage .e-gallery-item:nth-child(5n+1) {grid-column:1/-1;aspect-ratio:4/3;}
+        .vistiq-istiqlal-collage .e-gallery-image {position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;background-size:cover!important;background-position:center 40%!important;border-radius:inherit!important;}
+      `;
+      doc.head.append(style);
+    }
     if (invitation.gallery.length !== galleryTemplates.length || (invitation.galleryLayout && invitation.galleryLayout !== "auto")) gallery.classList.add("vistiq-grid-gallery");
     invitation.gallery.forEach((photo, index) => {
       const src = safeUrl(photo); if (!src) return;
