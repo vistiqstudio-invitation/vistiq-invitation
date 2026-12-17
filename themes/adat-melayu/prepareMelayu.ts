@@ -151,7 +151,7 @@ export function prepareMelayu(doc: Document, invitation: InvitationData, onOpen:
     if (bg.includes("/photos/green-cover.webp") && el.id !== "kolom") {
       el.style.setProperty("background-image", background ? `url(${JSON.stringify(background)})` : "none", "important");
       if (invitation.slug === "istiqlal-maharani") {
-        el.style.setProperty("background-position", "center top", "important");
+        el.style.setProperty("background-position", "center 30%", "important");
       }
     }
   });
