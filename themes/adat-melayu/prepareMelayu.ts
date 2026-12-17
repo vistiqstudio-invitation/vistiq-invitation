@@ -136,6 +136,13 @@ export function prepareMelayu(doc: Document, invitation: InvitationData, onOpen:
   image(doc, "638d895c", invitation.groom.photo, invitation.groom.name);
   image(doc, "700bdcdf", invitation.bride.photo, invitation.bride.name);
   image(doc, "3dc445d3", invitation.storyPhotos?.[0] || invitation.coverImage, couple);
+  if (invitation.slug === "istiqlal-maharani") {
+    const storyPhoto = doc.querySelector<HTMLImageElement>(".elementor-element-3dc445d3 img");
+    if (storyPhoto) {
+      storyPhoto.style.setProperty("object-position", "center bottom", "important");
+      storyPhoto.style.setProperty("object-fit", "cover", "important");
+    }
+  }
   // Override only the photograph backgrounds; keep every original ornament intact.
   const background = safeUrl(invitation.backgroundPhoto || invitation.coverImage);
   // The reference's other photographic background has an explicit element selector.
