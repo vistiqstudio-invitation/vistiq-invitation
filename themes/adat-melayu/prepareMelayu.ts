@@ -148,7 +148,12 @@ export function prepareMelayu(doc: Document, invitation: InvitationData, onOpen:
   // The reference's other photographic background has an explicit element selector.
   doc.querySelectorAll<HTMLElement>(".e-con").forEach(el => {
     const bg = win.getComputedStyle(el).backgroundImage;
-    if (bg.includes("/photos/green-cover.webp") && el.id !== "kolom") el.style.setProperty("background-image", background ? `url(${JSON.stringify(background)})` : "none", "important");
+    if (bg.includes("/photos/green-cover.webp") && el.id !== "kolom") {
+      el.style.setProperty("background-image", background ? `url(${JSON.stringify(background)})` : "none", "important");
+      if (invitation.slug === "istiqlal-maharani") {
+        el.style.setProperty("background-position", "center top", "important");
+      }
+    }
   });
   const timeline = doc.querySelector(".idb-timeline__list"), storyTemplate = timeline?.querySelector(".idb-timeline__item");
   if (timeline && storyTemplate) {
