@@ -74,13 +74,22 @@ export async function getR2StorageUsage() {
     const xml = await listPage(token);
     pages += 1;
     const sizes = [...xml.matchAll(/<Size>(\d+)<\/Size>/g)];
+    const keyCount = xml.match(/<KeyCount>(\d+)<\/KeyCount>/)?.[1];
+    if (!/<ListBucketResult(?:\s|>)/.test(xml) || keyCount === undefined || Number(keyCount) !== sizes.length) {
+      throw new Error("R2 listing size count is incomplete.");
+    }
     objects += sizes.length;
     for (const match of sizes) bytes += Number(match[1] || 0);
 
-    const truncated = /<IsTruncated>true<\/IsTruncated>/.test(xml);
+    const truncatedValue = xml.match(/<IsTruncated>(true|false)<\/IsTruncated>/)?.[1];
+    if (!truncatedValue) throw new Error("R2 listing missing truncation status.");
+    const truncated = truncatedValue === "true";
     const next = xml.match(/<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/)?.[1];
-    token = truncated && next ? decodeXml(next) : undefined;
-    if (pages >= 100) throw new Error("R2 object listing exceeded 100 pages.");
+    if (truncated && !next) throw new Error("R2 listing incomplete: missing continuation token.");
+    const nextToken = truncated && next ? decodeXml(next) : undefined;
+    if (nextToken && nextToken === token) throw new Error("R2 listing repeated continuation token.");
+    token = nextToken;
+    if (token && pages >= 100) throw new Error("R2 object listing exceeded 100 pages.");
   } while (token);
 
   return { objects, bytes, checkedAt: new Date().toISOString() };

@@ -62,7 +62,7 @@ export async function putR2Object(key: string, body: Buffer, contentType: string
   return r2PublicUrl(key);
 }
 
-export function createR2PresignedPutUrl(key: string, contentType: string, expiresSeconds = 900) {
+export function createR2PresignedPutUrl(key: string, contentType: string, expiresSeconds = 900, fileSize?: number) {
   const accountId = env("R2_ACCOUNT_ID");
   const accessKeyId = env("R2_ACCESS_KEY_ID");
   const secretAccessKey = env("R2_SECRET_ACCESS_KEY");
@@ -77,12 +77,14 @@ export function createR2PresignedPutUrl(key: string, contentType: string, expire
   const host = `${accountId}.r2.cloudflarestorage.com`;
   const canonicalUri = `/${encodeURIComponent(bucket)}/${encodePath(key)}`;
 
+  const signedHeaders = fileSize === undefined ? "host" : "content-length;content-type;host";
+  const canonicalHeaders = fileSize === undefined ? `host:${host}\n` : `content-length:${fileSize}\ncontent-type:${contentType}\nhost:${host}\n`;
   const params = new URLSearchParams({
     "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
     "X-Amz-Credential": `${accessKeyId}/${credentialScope}`,
     "X-Amz-Date": amzDate,
     "X-Amz-Expires": String(expiresSeconds),
-    "X-Amz-SignedHeaders": "host",
+    "X-Amz-SignedHeaders": signedHeaders,
   });
   params.sort();
 
@@ -90,8 +92,8 @@ export function createR2PresignedPutUrl(key: string, contentType: string, expire
     "PUT",
     canonicalUri,
     params.toString(),
-    `host:${host}\n`,
-    "host",
+    canonicalHeaders,
+    signedHeaders,
     "UNSIGNED-PAYLOAD",
   ].join("\n");
 

@@ -3,7 +3,8 @@
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
 const MAX_IMAGE_DIMENSION = 1920;
-const WEBP_QUALITY = 0.82;
+const MAX_ORIGINAL_IMAGE_BYTES = 20 * 1024 * 1024;
+const TARGET_IMAGE_BYTES = 1536 * 1024;
 
 function loadImage(file: File) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
@@ -27,7 +28,13 @@ async function optimizeImage(file: File) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return file;
   ctx.drawImage(img, 0, 0, width, height);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", WEBP_QUALITY));
+  let blob: Blob | null = null;
+  for (const quality of [0.82, 0.74, 0.66]) {
+    const candidate = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+    if (!candidate || candidate.type !== "image/webp") break;
+    if (!blob || candidate.size < blob.size) blob = candidate;
+    if (candidate.size <= TARGET_IMAGE_BYTES) break;
+  }
   if (!blob || blob.size >= file.size) return file;
   const base = file.name.replace(/\.[^.]+$/, "") || "image";
   return new File([blob], `${base}.webp`, { type: "image/webp", lastModified: Date.now() });
@@ -48,10 +55,11 @@ export async function uploadMediaToR2(file: File, folder: string, scope: string)
   const isImage = file.type.startsWith("image/");
   const isAudio = file.type.startsWith("audio/");
   if (!isImage && !isAudio) throw new Error("Jenis file tidak didukung.");
-  if (isImage && file.size > MAX_IMAGE_BYTES) throw new Error("Ukuran gambar maksimal 8 MB.");
+  if (isImage && file.size > MAX_ORIGINAL_IMAGE_BYTES) throw new Error("Ukuran gambar sebelum kompresi maksimal 20 MB.");
   if (isAudio && file.size > MAX_AUDIO_BYTES) throw new Error("Ukuran audio maksimal 15 MB.");
 
   const uploadFile = isImage ? await optimizeImage(file) : file;
+  if (isImage && uploadFile.size > MAX_IMAGE_BYTES) throw new Error("Ukuran gambar setelah kompresi maksimal 8 MB.");
 
   // Logos are small and critical to reseller onboarding. Upload them through
   // our authenticated same-origin endpoint so R2 bucket CORS can never block them.
