@@ -43,7 +43,9 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     coverImage = absoluteMediaUrl(invitation.coverImage);
 
     if (invitation.category === "wedding") {
-      displayName = `${invitation.groom.nickname || invitation.groom.name} & ${invitation.bride.nickname || invitation.bride.name}`;
+      const groomName = invitation.groom.nickname || invitation.groom.name;
+      const brideName = invitation.bride.nickname || invitation.bride.name;
+      displayName = invitation.brideFirst ? `${brideName} & ${groomName}` : `${groomName} & ${brideName}`;
       label = "THE WEDDING INVITATION";
     } else if (invitation.category === "aqiqah") {
       displayName = invitation.baby.name;

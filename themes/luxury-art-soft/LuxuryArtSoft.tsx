@@ -240,7 +240,7 @@ function Cover({ invitation, onOpen }: { invitation: InvitationData; onOpen: () 
         <span className={styles.coverPause} aria-hidden="true">Ⅱ</span>
         <div className={styles.coverTitle}>
           <p>The Wedding Of</p>
-          <h1>{groom} <em>&amp;</em> {bride}</h1>
+          <h1>{invitation.brideFirst ? bride : groom} <em>&amp;</em> {invitation.brideFirst ? groom : bride}</h1>
         </div>
         <div className={styles.coverGuest}>
           <span>Kepada Bapak/Ibu/Saudara/i</span>
@@ -275,7 +275,7 @@ function Hero({ invitation }: { invitation: InvitationData }) {
           transition={{ duration: 0.9, ease: revealEase }}
         >
           <p>THE WEDDING OF</p>
-          <h2>{groom}<span>&amp;</span>{bride}</h2>
+          <h2>{invitation.brideFirst ? bride : groom}<span>&amp;</span>{invitation.brideFirst ? groom : bride}</h2>
           <time>{dateLabel}</time>
         </motion.div>
       </div>
@@ -308,8 +308,17 @@ function Couple({ invitation }: { invitation: InvitationData }) {
         </p>
       </motion.header>
 
-      <PersonCard person={invitation.groom} role="THE GROOM" photo={groomPhoto} />
-      <PersonCard person={invitation.bride} role="THE BRIDE" photo={bridePhoto} reverse />
+      {invitation.brideFirst ? (
+        <>
+          <PersonCard person={invitation.bride} role="THE BRIDE" photo={bridePhoto} />
+          <PersonCard person={invitation.groom} role="THE GROOM" photo={groomPhoto} reverse />
+        </>
+      ) : (
+        <>
+          <PersonCard person={invitation.groom} role="THE GROOM" photo={groomPhoto} />
+          <PersonCard person={invitation.bride} role="THE BRIDE" photo={bridePhoto} reverse />
+        </>
+      )}
     </section>
   );
 }
@@ -565,12 +574,19 @@ function Gift({ invitation }: { invitation: InvitationData }) {
   const whatsapp = invitation.contactWhatsapp
     ? invitation.contactWhatsapp.replace(/\D/g, "").replace(/^0/, "62")
     : null;
-  const message = encodeURIComponent(`Halo ${groom} & ${bride}, saya ingin mengonfirmasi pengiriman gift.`);
+  const coupleName = invitation.brideFirst ? `${bride} & ${groom}` : `${groom} & ${bride}`;
+  const shippingAddress = invitation.giftShippingAddress?.trim();
+  const message = encodeURIComponent(`Halo ${coupleName}, saya ingin mengonfirmasi pengiriman gift.`);
   const copyAccount = async (accountNumber: string | null, index: number) => {
     if (!accountNumber) return;
-    await navigator.clipboard?.writeText(accountNumber);
-    setCopied(index);
-    window.setTimeout(() => setCopied(null), 1600);
+    try {
+      if (!navigator.clipboard) return;
+      await navigator.clipboard.writeText(accountNumber);
+      setCopied(index);
+      window.setTimeout(() => setCopied(null), 1600);
+    } catch {
+      // The account number or address remains selectable for manual copy.
+    }
   };
 
   return (
@@ -578,7 +594,7 @@ function Gift({ invitation }: { invitation: InvitationData }) {
       <div className={styles.giftPanel}>
         <div className={styles.giftCard}>
           <div className={styles.scriptHeading}><span>Wedding</span><em>Gift</em></div>
-          <p>Tanpa mengurangi rasa hormat, bagi rekan-rekan dan sahabat yang hendak memberikan tanda kasih untuk kami, dapat melalui nomor rekening di bawah ini.</p>
+          <p>{shippingAddress ? "Tanpa mengurangi rasa hormat, bagi rekan-rekan dan sahabat yang hendak memberikan tanda kasih untuk kami, dapat melalui rekening atau alamat pengiriman kado di bawah ini." : "Tanpa mengurangi rasa hormat, bagi rekan-rekan dan sahabat yang hendak memberikan tanda kasih untuk kami, dapat melalui nomor rekening di bawah ini."}</p>
           <div className={styles.accounts}>
             {invitation.gifts.length ? invitation.gifts.map((account, index) => (
               <article key={`${account.owner}-${index}`}>
@@ -587,7 +603,14 @@ function Gift({ invitation }: { invitation: InvitationData }) {
                 <span>{account.accountName || account.owner}</span>
                 {account.accountNumber ? <button type="button" onClick={() => void copyAccount(account.accountNumber, index)}><Icon name="copy" /> {copied === index ? "Tersalin" : "Copy Rekening"}</button> : null}
               </article>
-            )) : <p className={styles.emptyGift}>Informasi rekening akan ditampilkan di sini.</p>}
+            )) : !shippingAddress ? <p className={styles.emptyGift}>Informasi rekening akan ditampilkan di sini.</p> : null}
+            {shippingAddress ? (
+              <article className={styles.shippingGift}>
+                <strong>Kirim Kado</strong>
+                <span>{shippingAddress}</span>
+                <button type="button" onClick={() => void copyAccount(shippingAddress, -1)}><Icon name="copy" /> {copied === -1 ? "Alamat Tersalin" : "Salin Alamat"}</button>
+              </article>
+            ) : null}
           </div>
         </div>
         <div className={styles.confirmCard}>
@@ -685,7 +708,7 @@ function Footer({ invitation }: { invitation: InvitationData }) {
         <p>Atas kehadiran dan doa restu dari Bapak/Ibu/Saudara/i sekalian, kami mengucapkan terima kasih.</p>
         <strong>Wassalamu’alaikum Wr. Wb.</strong>
         <small>Kami yang berbahagia</small>
-        <h2>{groom} <em>&amp;</em> {bride}</h2>
+        <h2>{invitation.brideFirst ? bride : groom} <em>&amp;</em> {invitation.brideFirst ? groom : bride}</h2>
       </motion.div>
     </footer>
   );

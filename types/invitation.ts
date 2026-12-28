@@ -43,6 +43,10 @@ export type InvitationData = {
   // default Vistiq Invitation branding".
   brand: Brand;
 
+  // Optional per-invitation display order and physical gift destination.
+  brideFirst?: boolean;
+  giftShippingAddress?: string | null;
+
   // Nomor WhatsApp pemesan/tuan rumah untuk konfirmasi gift.
   contactWhatsapp?: string | null;
 

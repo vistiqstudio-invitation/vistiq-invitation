@@ -148,6 +148,10 @@
 .accounts strong{font-family:var(--font-playfair),serif;font-size:14px;letter-spacing:.04em}
 .accounts span{font-family:var(--font-playfair),serif;font-size:10px}
 .accounts button{display:inline-flex;align-items:center;justify-content:center;gap:5px;justify-self:center;margin-top:5px;padding:5px 11px;border:1px solid rgba(255,239,207,.7);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-family:var(--font-playfair),serif;font-size:9px}
+.accounts .shippingGift{gap:7px;padding:14px 9px;user-select:text}
+.accounts .shippingGift strong{font-size:15px}
+.accounts .shippingGift span{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.accounts .shippingGift button{font-size:11px;padding:8px 13px}
 .emptyGift{font-family:var(--font-playfair),serif;font-size:10px}
 .confirmCard{padding-bottom:4px}
 .confirmCard a{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 17px;border:1px solid rgba(255,239,207,.82);border-radius:999px;background:rgba(45,19,11,.28);color:#fff;font-family:var(--font-playfair),serif;font-size:10px;text-decoration:none}

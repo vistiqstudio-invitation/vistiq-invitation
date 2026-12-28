@@ -200,6 +200,13 @@ function normalizeInvitation(raw: Record<string, any>): InvitationData {
     status: raw.status || (raw.is_active ? "active" : "draft"),
     category: "wedding",
 
+    brideFirst: raw.slug === "nabilah-dan-arbi",
+    // Reuse the existing physical-gift address storage for this wedding.
+    // Keep other wedding invitations unchanged.
+    giftShippingAddress: raw.slug === "nabilah-dan-arbi"
+      ? firstNonEmpty(raw.birthday_gift_address)
+      : null,
+
     brand: resolveBrand(raw),
     contactWhatsapp: firstNonEmpty(raw.gift_whatsapp, raw.clients?.whatsapp),
 

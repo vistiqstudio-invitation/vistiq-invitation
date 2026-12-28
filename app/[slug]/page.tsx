@@ -49,7 +49,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = invitation.category;
   const copy = invitationCopy[category];
   const name = category === "wedding"
-    ? [invitation.groom.name, invitation.bride.name].filter(Boolean).join(" & ")
+    ? (invitation.brideFirst
+        ? [invitation.bride.name, invitation.groom.name]
+        : [invitation.groom.name, invitation.bride.name]).filter(Boolean).join(" & ")
     : category === "aqiqah" ? invitation.baby.name : invitation.child.name;
   const brand = invitation.brand?.name ?? "Vistiq Invitation";
   const occasion = category === "birthday" && invitation.child.age
@@ -110,6 +112,8 @@ export default async function InvitationPage({ params }: Props) {
   const theme = invitation.theme === "luxury-art-lx005" ? "luxury-art-champagne-romance" : invitation.theme;
   const Theme = themeRegistry[theme] || themeRegistry["luxury-gold"];
   const weddingInvitation = { ...baseInvitation, ...invitation, theme };
-  const title = `${invitation.groom.nickname || invitation.groom.name} & ${invitation.bride.nickname || invitation.bride.name}`;
+  const groomName = invitation.groom.nickname || invitation.groom.name;
+  const brideName = invitation.bride.nickname || invitation.bride.name;
+  const title = invitation.brideFirst ? `${brideName} & ${groomName}` : `${groomName} & ${brideName}`;
   return renderFrame(weddingInvitation, title, <Theme invitation={weddingInvitation} />);
 }
