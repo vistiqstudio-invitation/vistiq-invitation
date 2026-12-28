@@ -48,10 +48,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : undefined;
   const category = invitation.category;
   const copy = invitationCopy[category];
+  // Nabilah & Arbi requested nicknames in the shared link preview only.
   const name = category === "wedding"
-    ? (invitation.brideFirst
-        ? [invitation.bride.name, invitation.groom.name]
-        : [invitation.groom.name, invitation.bride.name]).filter(Boolean).join(" & ")
+    ? (invitation.slug === "nabilah-dan-arbi"
+        ? [invitation.bride.nickname?.trim() || invitation.bride.name, invitation.groom.nickname?.trim() || invitation.groom.name]
+        : invitation.brideFirst
+          ? [invitation.bride.name, invitation.groom.name]
+          : [invitation.groom.name, invitation.bride.name]).filter(Boolean).join(" & ")
     : category === "aqiqah" ? invitation.baby.name : invitation.child.name;
   const brand = invitation.brand?.name ?? "Vistiq Invitation";
   const occasion = category === "birthday" && invitation.child.age
