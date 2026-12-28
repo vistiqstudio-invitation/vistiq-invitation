@@ -471,7 +471,9 @@ export default function ClientEditPage() {
   const saveData = async () => {
     if (saving) return;
     setSaveError("");
-    const giftEnabled = form.category === "birthday" && (form.theme === "teddy-bear-party" || form.theme === "little-safari-party" || form.theme === "little-astronaut-party" || form.theme === "pink-butterfly-bow-party" || form.theme === "rainbow-melon-party" || form.theme === "dino-adventure-party") && giftShipping.enabled;
+    const weddingGiftEnabled = form.category === "wedding" && form.slug === "nabilah-dan-arbi";
+    const birthdayGiftEnabled = form.category === "birthday" && (form.theme === "teddy-bear-party" || form.theme === "little-safari-party" || form.theme === "little-astronaut-party" || form.theme === "pink-butterfly-bow-party" || form.theme === "rainbow-melon-party" || form.theme === "dino-adventure-party");
+    const giftEnabled = (weddingGiftEnabled || birthdayGiftEnabled) && giftShipping.enabled;
     if (giftEnabled && (!giftShipping.recipient.trim() || !giftShipping.address.trim())) {
       setSaveError("Isi nama penerima dan alamat sebelum menampilkan opsi Kirim Kado.");
       return;
@@ -1180,6 +1182,26 @@ export default function ClientEditPage() {
             style={{ gridColumn: "1 / -1" }}
           />
         </div>
+        {form.category === "wedding" && form.slug === "nabilah-dan-arbi" && (
+          <>
+            <h2 className={styles.editSectionTitle}>Kirim Kado</h2>
+            <div className={styles.formGrid}>
+              <label style={{ gridColumn: "1 / -1" }}>
+                <input type="checkbox" checked={giftShipping.enabled}
+                  onChange={e => setGiftShipping(prev => ({ ...prev, enabled: e.target.checked }))} />
+                {" "}Tampilkan alamat kado di undangan publik
+              </label>
+              {giftShipping.enabled && <>
+                <input aria-label="Nama penerima kado" placeholder="Nama penerima kado" maxLength={120}
+                  className={styles.input} value={giftShipping.recipient}
+                  onChange={e => setGiftShipping(prev => ({ ...prev, recipient: e.target.value }))} />
+                <textarea aria-label="Alamat pengiriman kado" placeholder="Alamat pengiriman kado" maxLength={800}
+                  className={styles.input} rows={3} value={giftShipping.address}
+                  onChange={e => setGiftShipping(prev => ({ ...prev, address: e.target.value }))} />
+              </>}
+            </div>
+          </>
+        )}
         </>
         )}
 
