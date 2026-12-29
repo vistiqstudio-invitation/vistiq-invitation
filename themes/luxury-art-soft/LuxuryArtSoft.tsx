@@ -310,13 +310,13 @@ function Couple({ invitation }: { invitation: InvitationData }) {
 
       {invitation.brideFirst ? (
         <>
-          <PersonCard person={invitation.bride} role="THE BRIDE" photo={bridePhoto} />
+          <PersonCard person={invitation.bride} role="THE BRIDE" photo={bridePhoto} singleLineName={invitation.slug === "nabilah-dan-arbi"} />
           <PersonCard person={invitation.groom} role="THE GROOM" photo={groomPhoto} reverse />
         </>
       ) : (
         <>
           <PersonCard person={invitation.groom} role="THE GROOM" photo={groomPhoto} />
-          <PersonCard person={invitation.bride} role="THE BRIDE" photo={bridePhoto} reverse />
+          <PersonCard person={invitation.bride} role="THE BRIDE" photo={bridePhoto} reverse singleLineName={invitation.slug === "nabilah-dan-arbi"} />
         </>
       )}
     </section>
@@ -328,11 +328,13 @@ function PersonCard({
   role,
   photo,
   reverse = false,
+  singleLineName = false,
 }: {
   person: InvitationData["bride"] | InvitationData["groom"];
   role: string;
   photo: string;
   reverse?: boolean;
+  singleLineName?: boolean;
 }) {
   return (
     <motion.article
@@ -348,9 +350,9 @@ function PersonCard({
         </div>
         <div className={styles.frameShine} aria-hidden="true" />
       </div>
-      <div className={styles.personInfo}>
+      <div className={styles.personInfo} style={singleLineName ? { containerType: "inline-size" } : undefined}>
         <span>{role}</span>
-        <h3>{person.name}</h3>
+        <h3 style={singleLineName ? { fontSize: "min(24px, 7.6cqi)", whiteSpace: "nowrap" } : undefined}>{person.name}</h3>
         {person.parents ? <p>{person.parents}</p> : null}
         {person.instagram ? (
           <a href={`https://instagram.com/${person.instagram.replace("@", "")}`} target="_blank" rel="noreferrer">
