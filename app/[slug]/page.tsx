@@ -5,7 +5,6 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getInvitationBySlug } from "@/lib/invitation";
-import { getNabilaArbiPhotos } from "@/lib/nabilaArbiMedia";
 import { applyFlexibleWeddingEvents } from "@/lib/flexibleInvitationEvents";
 import { themeRegistry, aqiqahThemeRegistry, khitanThemeRegistry, birthdayThemeRegistry } from "@/lib/theme";
 import WhiteLabelFrame from "@/components/WhiteLabelFrame";
@@ -119,10 +118,7 @@ export default async function InvitationPage({ params }: Props) {
   const invitation = await applyFlexibleWeddingEvents(baseInvitation);
   const theme = invitation.theme === "luxury-art-lx005" ? "luxury-art-champagne-romance" : invitation.theme;
   const Theme = themeRegistry[theme] || themeRegistry["luxury-gold"];
-  const customSectionPhotos = slug === "nabilah-dan-arbi" && baseInvitation.id === 112 && theme === "luxury-art-soft"
-    ? await getNabilaArbiPhotos()
-    : undefined;
-  const weddingInvitation = { ...baseInvitation, ...invitation, theme, customSectionPhotos };
+  const weddingInvitation = { ...baseInvitation, ...invitation, theme };
   const groomName = invitation.groom.nickname || invitation.groom.name;
   const brideName = invitation.bride.nickname || invitation.bride.name;
   const title = invitation.brideFirst ? `${brideName} & ${groomName}` : `${groomName} & ${brideName}`;
