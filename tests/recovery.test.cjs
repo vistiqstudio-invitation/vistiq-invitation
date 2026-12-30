@@ -6,6 +6,73 @@ const path = require('node:path');
 const ts = require('typescript');
 const vm = require('node:vm');
 
+test('browser SDK transports auth and dashboard requests through the current website', async () => {
+  const env = { NEXT_PUBLIC_SUPABASE_URL: 'https://project.supabase.co', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'public-test-key' };
+  const requests = [];
+  const stubs = { '@supabase/ssr': { createBrowserClient: (url, key, options) => ({ url, key, options }) } };
+  const client = load('lib/supabase/client.ts', stubs, {
+    process: { env }, window: { location: { origin: 'https://sinari.vistiqinvitation.com' } },
+    fetch: async (input, init) => { requests.push({ input, init }); return new Response('{}'); },
+  }).createClient();
+  assert.equal(client.url, env.NEXT_PUBLIC_SUPABASE_URL); // Preserve existing cookie/storage identity.
+  const transport = client.options.global.fetch;
+  const options = { method: 'POST', headers: { Authorization: 'Bearer user-test-token' }, body: '{"password":"test-only"}' };
+  await transport('https://project.supabase.co/auth/v1/token?grant_type=password', options);
+  assert.equal(String(requests[0].input), 'https://sinari.vistiqinvitation.com/api/backend/auth/v1/token?grant_type=password');
+  assert.equal(requests[0].init, options);
+  const input = new Request('https://project.supabase.co/rest/v1/profiles?select=role', { headers: { Authorization: 'Bearer user-test-token' } });
+  await transport(input);
+  assert.equal(requests[1].input.url, 'https://sinari.vistiqinvitation.com/api/backend/rest/v1/profiles?select=role');
+  assert.equal(requests[1].input.headers.get('authorization'), 'Bearer user-test-token');
+  await transport('https://unrelated.example/auth/v1/user');
+  assert.equal(requests[2].input, 'https://unrelated.example/auth/v1/user');
+});
+
+test('backend transport preserves user authorization, errors and RLS without exposing server authority or caching sessions', async () => {
+  const calls = [];
+  let upstream = new Response('{"access_token":"test-session"}', { headers: { 'Content-Type': 'application/json', 'Set-Cookie': 'upstream-cookie=do-not-forward', 'Access-Control-Allow-Origin': '*' } });
+  const route = load('app/api/backend/[...path]/route.ts', {}, {
+    process: { env: { NEXT_PUBLIC_SUPABASE_URL: 'https://project.supabase.co', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'public-key', SUPABASE_SERVICE_ROLE_KEY: 'never-forward-this' } },
+    fetch: async (url, options) => { calls.push({ url, options }); if (upstream instanceof Error) throw upstream; return upstream; },
+  });
+  function request(path, { origin = 'https://www.vistiqinvitation.com', method = 'POST', cookie = 'website-session=private' } = {}) {
+    const headers = { Host: 'www.vistiqinvitation.com', Authorization: 'Bearer caller-token', apikey: 'untrusted-key', Cookie: cookie, 'Content-Type': 'application/json' };
+    if (origin) headers.Origin = origin;
+    return new Request(`https://www.vistiqinvitation.com/api/backend/${path}?grant_type=password`, { method, headers, ...(['GET', 'HEAD'].includes(method) ? {} : { body: '{"password":"test-only"}' }) });
+  }
+  const context = path => ({ params: Promise.resolve({ path: path.split('/') }) });
+  const response = await route.POST(request('auth/v1/token'), context('auth/v1/token'));
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).access_token, 'test-session');
+  assert.equal(String(calls[0].url), 'https://project.supabase.co/auth/v1/token?grant_type=password');
+  assert.equal(calls[0].options.headers.get('authorization'), 'Bearer caller-token');
+  assert.equal(calls[0].options.headers.get('apikey'), 'public-key');
+  assert.equal(calls[0].options.headers.get('cookie'), null);
+  assert.doesNotMatch(JSON.stringify([...calls[0].options.headers]), /never-forward-this|website-session|untrusted-key/);
+  assert.equal(calls[0].options.cache, 'no-store');
+  assert.match(response.headers.get('cache-control'), /no-store/);
+  assert.equal(response.headers.get('set-cookie'), null);
+  assert.equal(response.headers.get('access-control-allow-origin'), null);
+  for (const [status, payload, retry] of [[400, { code: 'invalid_credentials' }, null], [429, { code: 'over_request_rate_limit' }, '30'], [401, { message: 'RLS denied' }, null]]) {
+    upstream = Response.json(payload, { status, headers: retry ? { 'Retry-After': retry } : {} });
+    const result = await route.GET(request('rest/v1/profiles', { method: 'GET', origin: null }), context('rest/v1/profiles'));
+    assert.equal(result.status, status);
+    assert.deepEqual(await result.json(), payload);
+    assert.equal(result.headers.get('retry-after'), retry);
+  }
+  const previous = calls.length;
+  for (const path of ['auth/v1/admin/users', 'storage/v1/object', 'rest/v1/..', 'auth/v1/token%2f..']) {
+    assert.equal((await route.POST(request(path), context(path))).status, 404);
+  }
+  assert.equal((await route.POST(request('auth/v1/token', { origin: 'https://attacker.example' }), context('auth/v1/token'))).status, 403);
+  assert.equal((await route.POST(request('auth/v1/token', { origin: null }), context('auth/v1/token'))).status, 403);
+  assert.equal(calls.length, previous);
+  upstream = Error('private upstream diagnostic');
+  const unavailable = await route.POST(request('auth/v1/token'), context('auth/v1/token'));
+  assert.equal(unavailable.status, 503);
+  assert.doesNotMatch(await unavailable.text(), /private upstream|never-forward-this/);
+});
+
 test('login submits current autofilled controls instead of stale React state', async () => {
   const calls = [], alerts = [], destinations = [];
   function render(error = null) {
