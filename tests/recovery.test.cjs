@@ -6,6 +6,62 @@ const path = require('node:path');
 const ts = require('typescript');
 const vm = require('node:vm');
 
+test('free subdomains activate on existing Cloudflare routing without a provider call', async () => {
+  const reseller = { id: 'sinari-account', package: 'reseller', status: 'active', brand_active: false, free_subdomain: null };
+  function harness({ profile = { id: 'sinari-user', role: 'reseller' }, account = reseller, taken = false, lookupError = null, updateError = null } = {}) {
+    const writes = [];
+    const db = { from() {
+      let availability = false, patch = null;
+      const query = {
+        select: () => query,
+        update(value) { patch = value; return query; },
+        eq(key, value) { if (patch) writes.push({ key, value, patch }); return query; },
+        ilike() { availability = true; return query; },
+        neq: () => query,
+        maybeSingle: async () => availability ? { data: taken ? { id: 'another-account' } : null, error: lookupError } : { data: account, error: null },
+        then(resolve, reject) { return Promise.resolve({ error: updateError }).then(resolve, reject); },
+      };
+      return query;
+    } };
+    const route = load('app/api/reseller/subdomain/route.ts', {
+      '@/lib/supabase/dal': { getSessionProfile: async () => profile },
+      '@supabase/supabase-js': { createClient: () => db },
+    }, {
+      process: { env: { NEXT_PUBLIC_SUPABASE_URL: 'https://example.test', SUPABASE_SERVICE_ROLE_KEY: 'test-only' } },
+      fetch: () => { throw Error('Subdomain activation must not call an external provider'); },
+    });
+    return { route, writes };
+  }
+  const request = (action = 'activate', subdomain = 'sinari') => new Request('https://www.vistiqinvitation.com/api/reseller/subdomain', {
+    method: 'POST', body: JSON.stringify({ action, subdomain }), headers: { 'Content-Type': 'application/json' },
+  });
+  const h = harness();
+  assert.equal((await h.route.POST(request('check'))).status, 200);
+  assert.equal(h.writes.length, 0);
+  const result = await h.route.POST(request());
+  assert.equal(result.status, 200);
+  assert.equal((await result.json()).hostname, 'sinari.vistiqinvitation.com');
+  assert.deepEqual(h.writes.map(write => ({ key: write.key, value: write.value, subdomain: write.patch.free_subdomain })), [{ key: 'id', value: 'sinari-account', subdomain: 'sinari' }]);
+  for (const [options, action, subdomain, status] of [
+    [{ profile: null }, 'activate', 'sinari', 403],
+    [{ account: { ...reseller, status: 'inactive' } }, 'activate', 'sinari', 403],
+    [{ taken: true }, 'activate', 'sinari', 409],
+    [{ lookupError: Error('database unavailable') }, 'activate', 'sinari', 400],
+    [{}, 'activate', 'media', 400],
+    [{}, 'unexpected-action', 'sinari', 400],
+  ]) {
+    const blocked = harness(options);
+    assert.equal((await blocked.route.POST(request(action, subdomain))).status, status);
+    assert.equal(blocked.writes.length, 0);
+  }
+  const race = harness({ updateError: { code: '23505' } });
+  assert.equal((await race.route.POST(request())).status, 409);
+  const removed = harness();
+  assert.equal((await removed.route.DELETE()).status, 200);
+  assert.equal(removed.writes[0].patch.free_subdomain, null);
+  assert.equal(removed.writes[0].value, reseller.id);
+});
+
 test('generated account passwords have six easy-to-type lowercase letters and digits', () => {
   const { generateAccountPassword } = load('lib/accountPassword.ts');
   const passwords = Array.from({ length: 1000 }, () => generateAccountPassword());
