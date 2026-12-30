@@ -871,6 +871,8 @@ export default function AdminInvitationEditPage() {
           />
         </div>
 
+        {params.id === "112" && slug === "nabilah-dan-arbi" ? <NabilaArbiSectionUpload /> : null}
+
         <h2 className={styles.editSectionTitle}>Love Story</h2>
         <p className={styles.helpText} style={{ marginTop: -8 }}>
           Bisa diisi sampai 5 bagian. Kosongkan part yang tidak digunakan.
@@ -1185,6 +1187,43 @@ export default function AdminInvitationEditPage() {
         </button>
       </div>
     </main>
+  );
+}
+
+function NabilaArbiSectionUpload() {
+  const [files, setFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const allowed = ["beginning", "journey", "forever", "story-background", "gift", "rsvp", "wishes", "closing"].map(key => key + ".webp");
+  const valid = files.length === 8 && allowed.every(name => files.some(file => file.name === name));
+
+  async function publish() {
+    if (busy || !valid) return;
+    setBusy(true);
+    setMessage("Mengunggah 8 foto bagian undangan...");
+    try {
+      const formData = new FormData();
+      for (const file of files) formData.append("photos", file);
+      const response = await fetch("/api/admin/nabila-arbi-media", { method: "POST", body: formData });
+      const result = await response.json();
+      if (!response.ok || result.uploaded !== 8) throw new Error(result.error || "Upload belum berhasil.");
+      setMessage("8 foto berhasil dipublikasikan ke undangan Nabila & Arbi.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Upload belum berhasil.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className={styles.storyBlock}>
+      <h2 className={styles.editSectionTitle}>Foto Bagian Khusus Nabila &amp; Arbi</h2>
+      <p className={styles.helpText}>Pilih 8 file WebP sekaligus: {allowed.join(", ")}. Galeri dan data undangan lainnya tidak berubah.</p>
+      <input className={styles.input} aria-label="Pilih delapan foto bagian Nabila Arbi" type="file" accept="image/webp" multiple disabled={busy} onChange={event => { setFiles(Array.from(event.target.files || [])); setMessage(""); }} />
+      <p className={styles.helpText}>{files.length} foto dipilih{files.length && !valid ? " — pastikan nama delapan file sesuai." : ""}</p>
+      <button type="button" className={styles.secondaryButton} disabled={!valid || busy} onClick={() => void publish()}>{busy ? "Mengunggah..." : "Publikasikan 8 Foto Nabila & Arbi"}</button>
+      <p role="status" className={styles.helpText}>{message}</p>
+    </div>
   );
 }
 

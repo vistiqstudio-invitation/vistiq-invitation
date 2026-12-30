@@ -19,6 +19,9 @@
       "service": "vistiq-recovery-preview"
     }
   ],
+  "r2_buckets": [
+    { "binding": "VISTIQ_MEDIA", "bucket_name": "vistiq-media" }
+  ],
   "vars": {
     "R2_ACCOUNT_ID": "42dad13cae28bec30c33a1d52e1cfa5c",
     "R2_BUCKET_NAME": "vistiq-media",

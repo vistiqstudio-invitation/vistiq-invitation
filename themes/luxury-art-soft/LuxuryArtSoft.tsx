@@ -548,8 +548,12 @@ function Story({ invitation }: { invitation: InvitationData }) {
   const stories = invitation.story.length ? invitation.story.slice(0, 5) : defaultStories;
   const customerPhotoList = customerPhotos(invitation);
   const photos = customerPhotoList.slice(2, 2 + stories.length);
+  const customPhotos = stories.map((story) => {
+    const key = story.title.toLowerCase().match(/\b(beginning|journey|forever)\b/)?.[1] as "beginning" | "journey" | "forever" | undefined;
+    return key ? invitation.customSectionPhotos?.[key] : undefined;
+  });
   return (
-    <section id="story" className={styles.storySection} style={sectionPhotoStyle(customerPhotoList[3] || invitation.coverImage)}>
+    <section id="story" className={styles.storySection} style={sectionPhotoStyle(invitation.customSectionPhotos?.["story-background"] || customerPhotoList[3] || invitation.coverImage)}>
       <div className={styles.storyHeader}><span>Love</span><h2>Story</h2></div>
       <div className={styles.storyTimeline}>
         <span className={styles.timelineLine} aria-hidden="true" />
@@ -557,8 +561,8 @@ function Story({ invitation }: { invitation: InvitationData }) {
           <motion.article key={`${story.year}-${story.title}`} initial={{ opacity: 0, x: index % 2 ? 18 : -18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ delay: index * 0.06, duration: 0.65, ease: revealEase }}>
             <i>♥</i>
             <div className={styles.storyCard}>
-              <div className={styles.storyCardPhoto}>
-                <Image src={photos[index] || customerPhotoList[index % customerPhotoList.length] || invitation.coverImage || `${ASSET}art-soft-opening-v2.png`} alt={`Momen ${story.title}`} fill sizes="(max-width: 450px) 66vw, 300px" />
+              <div className={styles.storyCardPhoto} style={customPhotos[index] ? { height: "auto", aspectRatio: "2048 / 1366" } : undefined}>
+                <Image style={customPhotos[index] ? { objectFit: "contain", objectPosition: "center" } : undefined} src={customPhotos[index] || photos[index] || customerPhotoList[index % customerPhotoList.length] || invitation.coverImage || `${ASSET}art-soft-opening-v2.png`} alt={`Momen ${story.title}`} fill sizes="(max-width: 450px) 66vw, 300px" />
               </div>
               <div className={styles.storyCardCopy}><small>{story.year}</small><h3>{story.title}</h3><p>{story.description}</p></div>
             </div>
@@ -592,7 +596,7 @@ function Gift({ invitation }: { invitation: InvitationData }) {
   };
 
   return (
-    <section id="gift" className={styles.giftSection} style={sectionPhotoStyle(customerPhotos(invitation)[4] || invitation.coverImage)}>
+    <section id="gift" className={styles.giftSection} style={sectionPhotoStyle(invitation.customSectionPhotos?.gift || customerPhotos(invitation)[4] || invitation.coverImage)}>
       <div className={styles.giftPanel}>
         <div className={styles.giftCard}>
           <div className={styles.scriptHeading}><span>Wedding</span><em>Gift</em></div>
@@ -657,7 +661,7 @@ function RsvpAndWishes({ invitation }: { invitation: InvitationData }) {
 
   return (
     <>
-      <section id="rsvp" className={styles.rsvpSection} style={sectionPhotoStyle(customerPhotos(invitation)[5] || invitation.coverImage)}>
+      <section id="rsvp" className={styles.rsvpSection} style={sectionPhotoStyle(invitation.customSectionPhotos?.rsvp || customerPhotos(invitation)[5] || invitation.coverImage)}>
         <div className={styles.rsvpCard}>
           <h2>RSVP</h2>
           <p>Bantu kami mempersiapkan jamuan yang hangat untuk Anda semua dengan mengirimkan konfirmasi kehadiran melalui form berikut ini.</p>
@@ -672,7 +676,7 @@ function RsvpAndWishes({ invitation }: { invitation: InvitationData }) {
         </div>
       </section>
 
-      <section id="wishes" className={styles.wishesSection} style={sectionPhotoStyle(customerPhotos(invitation)[6] || invitation.coverImage)}>
+      <section id="wishes" className={styles.wishesSection} style={sectionPhotoStyle(invitation.customSectionPhotos?.wishes || customerPhotos(invitation)[6] || invitation.coverImage)}>
         <div className={styles.wishesCard}>
           <div className={styles.scriptHeading}><span>Ucapan</span><em>Doa</em></div>
           <p>Berikan harapan dan doa tulus Anda di sini karena kami sangat bersemangat untuk memulai perjalanan baru bersama.</p>
@@ -701,7 +705,7 @@ function RsvpAndWishes({ invitation }: { invitation: InvitationData }) {
 function Footer({ invitation }: { invitation: InvitationData }) {
   const bride = firstName(invitation.bride.name, invitation.bride.nickname);
   const groom = firstName(invitation.groom.name, invitation.groom.nickname);
-  const photo = invitation.gallery[4] || invitation.coverImage || invitation.bride.photo || invitation.groom.photo || `${ASSET}art-soft-opening-v2.png`;
+  const photo = invitation.customSectionPhotos?.closing || invitation.gallery[4] || invitation.coverImage || invitation.bride.photo || invitation.groom.photo || `${ASSET}art-soft-opening-v2.png`;
   return (
     <footer className={styles.footerSection}>
       <Image src={photo} alt={`${bride} dan ${groom}`} fill sizes="(max-width: 450px) 100vw, 450px" className={styles.footerPhoto} />

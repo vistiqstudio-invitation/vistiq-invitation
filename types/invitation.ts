@@ -81,6 +81,7 @@ export type InvitationData = {
 
   story: StoryItem[];
   storyPhotos?: Array<string | null>;
+  customSectionPhotos?: Partial<Record<"beginning" | "journey" | "forever" | "story-background" | "gift" | "rsvp" | "wishes" | "closing", string>>;
   events: EventItem[];
   // Acara utama yang ditampilkan pada cover. Resepsi diprioritaskan,
   // lalu fallback ke acara pertama bila data resepsi belum tersedia.
