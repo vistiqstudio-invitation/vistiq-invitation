@@ -32,14 +32,17 @@ export default function LoginPage() {
     if (saved) { setEmail(saved); setRememberDevice(true); }
   }, []);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (loading) return;
     setLoading(true);
     try {
-      let loginEmail = email.trim();
-      let loginPassword = password;
+      // Read the submitted controls, including Chrome/password-manager autofill
+      // that can update the DOM without firing React's onChange handlers.
+      const fields = new FormData(e.currentTarget);
+      let loginEmail = String(fields.get("username") || "").trim();
+      let loginPassword = String(fields.get("password") || "");
       let user = null;
 
       if (rememberDevice && !loginPassword) {
@@ -66,7 +69,15 @@ export default function LoginPage() {
         }
         const { data, error } = await supabase.auth.signInWithPassword({ email: loginEmail, password: loginPassword });
         if (error || !data.user) {
-          alert("Email atau password salah.");
+          if (error?.code === "invalid_credentials") {
+            alert(`Email atau password belum cocok untuk ${loginEmail}. Periksa isian yang terlihat dan perbarui password yang tersimpan di perangkat jika baru diganti.`);
+          } else if (error?.status === 429) {
+            alert("Terlalu banyak percobaan login. Tunggu beberapa saat sebelum mencoba lagi.");
+          } else if (error?.code === "email_not_confirmed") {
+            alert("Email akun belum dikonfirmasi. Hubungi admin untuk memeriksa akun.");
+          } else {
+            alert("Layanan login belum berhasil dihubungi. Periksa koneksi dan coba lagi. Jika tetap gagal, hubungi admin.");
+          }
           return;
         }
         user = data.user;

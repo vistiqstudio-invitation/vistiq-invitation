@@ -6,6 +6,49 @@ const path = require('node:path');
 const ts = require('typescript');
 const vm = require('node:vm');
 
+test('login submits current autofilled controls instead of stale React state', async () => {
+  const calls = [], alerts = [], destinations = [];
+  function render(error = null) {
+    let cursor = 0;
+    // Chrome has replaced both controls without invoking React onChange.
+    const stale = ['previous@example.test', 'previous-password', false, false, true];
+    const element = (type, props) => ({ type, props });
+    const Page = load('app/login/page.tsx', {
+      react: { useState: () => [stale[cursor++], () => {}], useEffect() {} },
+      'react/jsx-runtime': { jsx: element, jsxs: element },
+      'next/navigation': { useRouter: () => ({ push: url => destinations.push(url), refresh() {} }) },
+      '@/styles/dashboard.module.css': {},
+      '@/lib/loginDevice': { rememberedEmail: () => '', rememberEmail() {}, saveLogin: async () => {}, savedLogin: async () => { throw Error('Do not replace a supplied password with saved credentials'); } },
+      '@/lib/supabase/client': { createClient: () => ({
+        auth: { signInWithPassword: async credentials => { calls.push(credentials); return { data: { user: error ? null : { id: 'owner' } }, error }; } },
+        from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: { role: 'owner' } }) }) }) }),
+      }) },
+    }, {
+      alert: message => alerts.push(message),
+      FormData: class { constructor(form) { this.fields = form.fields; } get(key) { return this.fields[key] ?? null; } },
+    }).default;
+    const tree = Page();
+    return tree.props.children.props.children.find(child => child?.type === 'form');
+  }
+  const event = { preventDefault() {}, currentTarget: { fields: { username: '  current@example.test  ', password: ' secret-23 ' } } };
+  await render().props.onSubmit(event);
+  assert.equal(calls[0].email, 'current@example.test');
+  assert.equal(calls[0].password, ' secret-23 '); // Password whitespace is significant.
+  assert.deepEqual(destinations, ['/admin']);
+  assert.equal(alerts.length, 0);
+  for (const [error, expected] of [
+    [{ code: 'invalid_credentials', status: 400 }, /current@example.test/],
+    [{ status: 429 }, /Terlalu banyak/],
+    [{ status: 503 }, /Layanan login/],
+    [{ code: 'email_not_confirmed', status: 400 }, /belum dikonfirmasi/],
+  ]) {
+    await render(error).props.onSubmit(event);
+    assert.match(alerts.at(-1), expected);
+    assert.doesNotMatch(alerts.at(-1), /secret-23|previous-password/);
+  }
+  assert.deepEqual(destinations, ['/admin']);
+});
+
 test('free subdomains activate on existing Cloudflare routing without a provider call', async () => {
   const reseller = { id: 'sinari-account', package: 'reseller', status: 'active', brand_active: false, free_subdomain: null };
   function harness({ profile = { id: 'sinari-user', role: 'reseller' }, account = reseller, taken = false, lookupError = null, updateError = null } = {}) {
