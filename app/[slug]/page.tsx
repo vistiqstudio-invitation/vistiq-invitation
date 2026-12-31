@@ -34,9 +34,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // The shared OG renderer remains the fallback for invitations without a cover.
   // URL of each uploaded cover is unique, so replacing the cover also changes
   // the OG image address without requiring a fixed per-invitation version.
-  // Engga & Wahyudi requested their fourth gallery photo for the shared-link thumbnail only.
+  // Engga & Wahyudi requested their cover portrait for the shared-link thumbnail only.
   const customPreview = slug === "engga-vitania-dan-wahyudi-saputra"
-    ? { url: "https://media.vistiqinvitation.com/invitations/reseller-af2fce02-06ea-48f6-87ee-e29f4e743c9a/gallery-1798534337646-cc2b3f66-2704-48e5-b30f-04ebf193d04d.webp", width: 852, height: 1280 }
+    ? { url: "https://media.vistiqinvitation.com/invitations/reseller-af2fce02-06ea-48f6-87ee-e29f4e743c9a/cover_photo-1798534309014-e0dc544e-f576-4144-8868-272af44dfc9e.webp", width: 1066, height: 1600 }
     : null;
   const cover = customPreview?.url || invitation.coverImage?.trim() || "";
   const publicCover = /^https:\/\//i.test(cover)
