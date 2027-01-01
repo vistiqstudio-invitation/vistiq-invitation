@@ -29,9 +29,50 @@ function setParents(d:Document,s:"pria"|"wanita",p:string|null){const[f,m]=paren
 function localizeInternalLinks(d:Document){d.querySelectorAll<HTMLAnchorElement>('a[href*="inv.wekita.id/spesial-02-animasi/#"]').forEach(a=>{const h=a.getAttribute("href")||"",i=h.indexOf("#"),x=i>=0?decodeURIComponent(h.slice(i+1)).trim():"";a.href=/#(?:%20|\s*)$/i.test(h)?"#amplop":x?`#${x}`:"#home"})}
 function setAudioSource(d:Document,url:string|null){d.querySelectorAll<HTMLAudioElement>(".idb-audio-el").forEach(a=>{a.pause();a.muted=true});const old=d.getElementById("vistiq-dedicated-audio") as HTMLAudioElement|null;const oldBtn=d.getElementById("vistiq-music-control") as HTMLButtonElement|null;if(!url){old?.remove();oldBtn?.remove();return}const audio=old||d.createElement("audio");audio.id="vistiq-dedicated-audio";audio.src=url;audio.loop=true;audio.preload="auto";audio.autoplay=false;audio.volume=.8;audio.setAttribute("playsinline","");if(!old)d.body.appendChild(audio);else if(audio.src!==url)audio.src=url;if(!d.getElementById("vistiq-music-control-style")){const style=d.createElement("style");style.id="vistiq-music-control-style";style.textContent="@keyframes vistiqMusicSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}#vistiq-music-control.is-playing .vistiq-music-icon{animation:vistiqMusicSpin 3s linear infinite}#vistiq-music-control .vistiq-music-icon{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:22px;line-height:1;transform-origin:center}@media (prefers-reduced-motion:reduce){#vistiq-music-control.is-playing .vistiq-music-icon{animation:none}}";d.head.appendChild(style)}let btn=oldBtn;if(!btn){btn=d.createElement("button");btn.id="vistiq-music-control";btn.type="button";btn.innerHTML='<span class="vistiq-music-icon" aria-hidden="true">♫</span>';Object.assign(btn.style,{position:"fixed",right:"18px",bottom:"130px",zIndex:"2147483647",width:"46px",height:"46px",borderRadius:"50%",border:"0",background:"#5f7f6c",color:"#fff",fontSize:"19px",fontWeight:"700",boxShadow:"0 4px 16px rgba(0,0,0,.28)",display:"none",alignItems:"center",justifyContent:"center",padding:"0",cursor:"pointer",overflow:"hidden"});d.body.appendChild(btn)}else if(!btn.querySelector(".vistiq-music-icon")){btn.innerHTML='<span class="vistiq-music-icon" aria-hidden="true">♫</span>'}let opened=false;const sync=()=>{if(!btn)return;btn.classList.toggle("is-playing",!audio.paused);btn.setAttribute("aria-label",audio.paused?"Putar musik":"Jeda musik")};sync();audio.onplay=sync;audio.onpause=sync;btn.onclick=()=>{if(!opened)return;if(audio.paused)audio.play().catch(()=>{});else audio.pause()};const open=d.getElementById("open");if(open&&!open.dataset.vistiqDedicatedMusic){open.dataset.vistiqDedicatedMusic="1";open.addEventListener("click",()=>{opened=true;if(btn)btn.style.display="flex";if(audio.currentTime<1)try{audio.currentTime=15}catch{}audio.play().catch(()=>{sync()})},{capture:true})}}
 function createFooterIcon(d:Document,k:FooterIconKind){const s=d.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox",k==="whatsapp"?"0 0 32 32":"0 0 24 24");s.setAttribute("width","24");s.setAttribute("height","24");s.innerHTML=FOOTER_ICON_MARKUP[k];return s}
-function setFooterBranding(d:Document){const f=d.querySelector<HTMLElement>(".elementor-element-12b47c4c");if(!f)return;const w=f.querySelector<HTMLAnchorElement>('a[aria-label="WhatsApp"]');if(w){w.href=VISTIQ_ADMIN_WHATSAPP_URL;w.replaceChildren(createFooterIcon(d,"whatsapp"))}const i=f.querySelector<HTMLAnchorElement>('a[aria-label="Instagram"]');if(i){i.href=VISTIQ_INSTAGRAM_URL;i.replaceChildren(createFooterIcon(d,"instagram"))}}
+function setFooterBranding(d: Document, invitation: InvitationData) {
+  const f = d.querySelector<HTMLElement>(".elementor-element-12b47c4c");
+  // The branded invitation renders inside an iframe, outside WhiteLabelFrame's
+  // text replacement. Use the owning reseller's actual profile logo here.
+  if (invitation.slug === "hesti-dan-paisal" && invitation.brand?.name) {
+    const brand = invitation.brand;
+    const logo = d.querySelector<HTMLImageElement>(".idb-watermark-text .vistiq-footer-logo");
+    if (logo) {
+      const showName = () => {
+        const name = d.createElement("strong");
+        name.textContent = brand.name;
+        name.style.marginLeft = "4px";
+        logo.replaceWith(name);
+      };
+      const url = brand.logoUrl?.trim();
+      if (url) {
+        logo.alt = brand.name;
+        logo.removeAttribute("srcset");
+        logo.removeAttribute("sizes");
+        Object.assign(logo.style, {
+          width: "auto", maxWidth: "120px", height: "auto",
+          maxHeight: "44px", objectFit: "contain", verticalAlign: "middle",
+        });
+        logo.onerror = showName;
+        logo.src = url;
+      } else {
+        showName();
+      }
+    }
+    // Do not direct guests of the reseller's invitation to Vistiq's own accounts.
+    if (f) {
+      f.style.display = "none";
+      f.querySelectorAll<HTMLAnchorElement>("a").forEach(a => a.removeAttribute("href"));
+    }
+    return;
+  }
+  if (!f) return;
+  const w = f.querySelector<HTMLAnchorElement>('a[aria-label="WhatsApp"]');
+  if (w) { w.href = VISTIQ_ADMIN_WHATSAPP_URL; w.replaceChildren(createFooterIcon(d,"whatsapp")); }
+  const i = f.querySelector<HTMLAnchorElement>('a[aria-label="Instagram"]');
+  if (i) { i.href = VISTIQ_INSTAGRAM_URL; i.replaceChildren(createFooterIcon(d,"instagram")); }
+}
 function applyOptionalSectionVisibility(d:Document,i:InvitationData){if(!d.body)return;const s=i.story.some(x=>Boolean(x.title?.trim()||x.description?.trim()||x.year?.trim())),l=Boolean(i.liveStreamingUrl?.trim()),g=i.gifts.some(x=>Boolean(x.bankName?.trim()||x.accountNumber?.trim()||x.accountName?.trim()));d.body.classList.toggle("idb-hide-love-story",!s);d.body.classList.toggle("idb-hide-live-streaming",!l);d.body.classList.toggle("idb-hide-wedding-gift",!g);d.body.classList.toggle("idb-hide-kirim-hadiah",!g);if(!g)d.querySelectorAll<HTMLElement>("#amplop,.amplop-section,.gift-con,.wedding-gift-con,.kirim-hadiah-con").forEach(e=>e.style.display="none")}
-function applyInvitationData(d:Document,i:InvitationData,g:string){const gs=shortName(i.groom),bs=shortName(i.bride),f=i.events[0],c=i.coverEvent||f;d.title=`${gs} & ${bs} — Ivory Botanica`;d.documentElement.lang="id";applyOptionalSectionVisibility(d,i);replaceText(d,"Habib & Adiba",`${gs} & ${bs}`);replaceText(d,"Rizky & Nabila",`${gs} & ${bs}`);replaceText(d,"Habib Yulianto",i.groom.name);replaceText(d,"Rizky Pratama",i.groom.name);replaceText(d,"Adiba Putri Syakila",i.bride.name);replaceText(d,"Nabila Putri",i.bride.name);if(i.slug==="alam-nada"){replaceText(d,"Putra Kedua","Putra");replaceText(d,"Putri Pertama","Putri")}setGuestName(d,g);replaceText(d,LEGACY_REFERENCE_DATE,c?.date||REFERENCE_DATE);replaceText(d,REFERENCE_DATE,c?.date||REFERENCE_DATE);setParents(d,"pria",i.groom.parents);setParents(d,"wanita",i.bride.parents);const r=ensureEventRoots(d,i.events.length);i.events.slice(0,r.length).forEach((e,n)=>setEventContent(r[n],e));const a=Array.from(d.querySelectorAll<HTMLAnchorElement>('.elementor-widget-bisdev_social_icons a[aria-label="Instagram"]')),v=[i.groom.instagram,i.bride.instagram,i.groom.instagram];a.forEach((x,n)=>{const q=v[n]||null,h=instagramHandle(q);if(!h){x.style.display="none";x.removeAttribute("href");const holder=x.closest<HTMLElement>(".elementor-widget-bisdev_social_icons");if(holder)holder.style.display="none";return}x.style.removeProperty("display");const holder=x.closest<HTMLElement>(".elementor-widget-bisdev_social_icons");if(holder)holder.style.removeProperty("display");x.href=instagramUrl(q);const l=x.querySelector<HTMLElement>(".idb-social-icons__text");if(l)l.textContent=`@${h}`});setEditableOpening(d,i);setAudioSource(d,i.musicUrl);setCountdown(d,c?.rawDate||f?.rawDate||null);localizeInternalLinks(d);setFooterBranding(d);installIvoryBotanicaRsvp(d,i,g)}
+function applyInvitationData(d:Document,i:InvitationData,g:string){const gs=shortName(i.groom),bs=shortName(i.bride),f=i.events[0],c=i.coverEvent||f;d.title=`${gs} & ${bs} — Ivory Botanica`;d.documentElement.lang="id";applyOptionalSectionVisibility(d,i);replaceText(d,"Habib & Adiba",`${gs} & ${bs}`);replaceText(d,"Rizky & Nabila",`${gs} & ${bs}`);replaceText(d,"Habib Yulianto",i.groom.name);replaceText(d,"Rizky Pratama",i.groom.name);replaceText(d,"Adiba Putri Syakila",i.bride.name);replaceText(d,"Nabila Putri",i.bride.name);if(i.slug==="alam-nada"){replaceText(d,"Putra Kedua","Putra");replaceText(d,"Putri Pertama","Putri")}setGuestName(d,g);replaceText(d,LEGACY_REFERENCE_DATE,c?.date||REFERENCE_DATE);replaceText(d,REFERENCE_DATE,c?.date||REFERENCE_DATE);setParents(d,"pria",i.groom.parents);setParents(d,"wanita",i.bride.parents);const r=ensureEventRoots(d,i.events.length);i.events.slice(0,r.length).forEach((e,n)=>setEventContent(r[n],e));const a=Array.from(d.querySelectorAll<HTMLAnchorElement>('.elementor-widget-bisdev_social_icons a[aria-label="Instagram"]')),v=[i.groom.instagram,i.bride.instagram,i.groom.instagram];a.forEach((x,n)=>{const q=v[n]||null,h=instagramHandle(q);if(!h){x.style.display="none";x.removeAttribute("href");const holder=x.closest<HTMLElement>(".elementor-widget-bisdev_social_icons");if(holder)holder.style.display="none";return}x.style.removeProperty("display");const holder=x.closest<HTMLElement>(".elementor-widget-bisdev_social_icons");if(holder)holder.style.removeProperty("display");x.href=instagramUrl(q);const l=x.querySelector<HTMLElement>(".idb-social-icons__text");if(l)l.textContent=`@${h}`});setEditableOpening(d,i);setAudioSource(d,i.musicUrl);setCountdown(d,c?.rawDate||f?.rawDate||null);localizeInternalLinks(d);setFooterBranding(d,i);installIvoryBotanicaRsvp(d,i,g)}
 export default function IvoryBotanica({ invitation }: { invitation: InvitationData }) {
   const ref = useRef<HTMLIFrameElement>(null);
   const prepared = useRef<{ document: Document; invitation: InvitationData } | null>(null);
